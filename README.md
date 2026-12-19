@@ -12,7 +12,11 @@
 [![QQ Group](https://img.shields.io/badge/QQ%E6%B2%9F%E9%80%9A%E7%BE%A4-1138470143-12b7f5?style=flat-square)](#沟通交流群)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[功能总览](#核心功能模块) · [版本下载](#下载与选型) · [快速启动](#快速开始) · [接入示例](#接入方式) · [接口手册](docs/API_REFERENCE.md) · [沟通群](#沟通交流群)
+[典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [快速开始](#快速开始) · [curl 示例](#curl-调用示例) · [生态接入](#接入方式) · [沟通群](#沟通交流群)
+
+<br />
+
+<img src="assets/hero-overview.jpg" alt="our-skydive 产品功能全景图" width="100%" />
 
 </div>
 
@@ -20,19 +24,44 @@
 
 ## 简介
 
-`our-skydive` 是一款面向 **AI Agent、自动化流程、运维脚本与多语言业务程序** 的跨平台主机与桌面控制服务。单文件独立运行，无界面干扰、不抢人工鼠标，提供从系统探测、桌面交互、截屏找图、文字识别、快速文件检索到定时任务与多渠道消息通知的一站式能力。
+`our-skydive` 是一款面向 **AI Agent、桌面自动化、日常与远程运维、IM 协同及多语言业务系统** 的跨平台主机与桌面控制执行服务。单文件直接运行，无界面干扰、不抢人工鼠标，一套服务即可提供系统探测、桌面操控、截屏找图、文字识别、快速文件检索、定时排程与多渠道消息通知能力。
 
-> **说明**：本仓库为对外发布仓库，仅提供 **功能介绍、接口使用文档与预编译 Release 二进制包**。
+> **说明**：本仓库为对外公开分发仓库，仅提供 **功能介绍、接口使用文档与预编译 Release 安装包**。
 
 ---
 
-## 核心特性
+## 典型应用场景
 
-- **轻量单文件运行**：解压即用，无额外运行时依赖，适合长期常驻运行于桌面电脑、测试机与低配主机。
-- **四协议统一入口**：同时提供 **HTTP REST**、**WebSocket**、**gRPC** 与 **MCP**，一套服务满足前端、后端、脚本与各类 AI 客户端调用。
-- **内置 AI 引导文档**：支持通过接口直接获取结构化能力目录与 AI 操作提示词，AI Agent 连接后即可自动理解全部功能。
-- **人工优先与安全防护**：检测到人工操作键鼠时自动避让；支持幂等防重放、权限分级、一次性授权管理与操作审计。
-- **视觉与通知闭环**：具备截屏、模板找图、像素找色、自定义图库比对与文字识别能力，支持命中后自动向 **Bark / 企业微信群 / 飞书群 / 通用 Webhook** 推送消息。
+### 1. 多 IM 桌面客户端自动化控制与消息协作
+
+支持对 **微信、企业微信、飞书、钉钉、QQ、Telegram、Slack** 等主流桌面 IM 客户端进行窗口定位、界面交互、无干扰后台截屏、红点/异常弹窗监测与定时任务编排；检测到人工操作鼠标键盘时自动暂停避让，实现人机无冲突协作。
+
+<div align="center">
+  <img src="assets/im-automation.jpg" alt="多 IM 桌面客户端统一控制与协作" width="96%" />
+</div>
+
+### 2. 日常运维与远程运维系统对接
+
+可直接对接企业现有运维平台、监控大盘、工单系统或跳板机，无需部署臃肿代理：
+- 统一采集 **CPU、内存、显卡、磁盘、网卡、系统代理、监听端口与进程** 状态；
+- 支持 **一键刷新 DNS、TCP 连通性探测、查看大日志尾部、释放高占用进程内存、安全重启/结束异常进程、枚举系统服务**；
+- 按安全级别受控执行日常排障命令，并支持定时自动巡检与异常告警通知。
+
+### 3. 更多高频实战场景
+
+<div align="center">
+  <img src="assets/use-cases.jpg" alt="our-skydive 典型应用场景" width="96%" />
+</div>
+
+| 场景类别 | 典型用法 |
+| :--- | :--- |
+| **生活化家庭监管与数字守护** | 面向儿童/学生浏览器上网与网课看护、防沉迷游戏/短视频时长提醒、居家老人电脑远程看护与协助；配合外部审核或定时巡检，发现异常页面、陌生弹窗或超时用机时即时向家长/子女 **Bark / 企微 / 飞书 / Webhook** 推送提醒，并可按需执行窗口或进程管控 |
+| **AI Agent 数字员工（MCP 直连）** | 让各类 AI 客户端与大模型直接“看屏幕、读文字、找按钮、操作桌面、查主机状态”，完成跨软件端到端任务 |
+| **异常画面监测与多渠道告警闭环** | 结合后台截屏、模板找图、颜色监测、自定义图库比对与文字识别，发现报错弹窗、掉线、红点或关键词时秒级推送至 **Bark / 企业微信群 / 飞书群 / Webhook** |
+| **无人值守机房 / 工作室多机集控** | 开启防休眠保活、批量巡检多台 Windows / macOS / Linux 主机、统一下发定时任务与单次持久化授权管理 |
+| **桌面软件 RPA 与业务运营** | 面向 ERP、CRM、财务软件、电商后台及各类办公客户端的定时同步、表单录入、批量导出与状态巡检 |
+| **跨平台客户端自动化测试与 UI 回归** | 自动拉起被测应用、等待界面控件状态变化、执行操作序列、截屏留证并核验界面文字与坐标 |
+| **研发与个人效率增强** | 跨平台快速检索海量代码与文档、一键排查本地端口冲突与代理异常、日志跟踪与剪贴板协同 |
 
 ---
 
@@ -40,21 +69,22 @@
 
 | 模块 | 能力摘要 |
 | :--- | :--- |
+| **接口说明与 AI 指引** | 提供机器可读能力清单与 AI Agent 操作提示词，连接即用 |
 | **系统与硬件探测** | 查询主机状态、CPU、内存、显卡、磁盘、多屏拓扑、进程列表，支持进程内存释放 |
-| **网络与 DNS 诊断** | 查看网卡与系统代理、DNS 解析测速、一键刷新 DNS 缓存、TCP 端口连通性探测与监听端口归属查询 |
+| **网络与 DNS 诊断** | 查看网卡与系统代理、DNS 解析测速、一键刷新 DNS 缓存、TCP 端口探测与监听端口归属查询 |
 | **窗口管理** | 枚举桌面窗口，控制显示、置前、最小化、最大化、还原、移动与调整大小 |
-| **界面控件操控** | 读取界面控件树、查找控件、等待元素出现/消失/可用，并执行后台语义交互 |
+| **界面控件操控** | 读取界面控件结构、查找控件、等待元素出现/消失/可用并执行后台语义交互 |
 | **键鼠与剪贴板** | 派发点击、滚轮、快捷键、文本输入等动作序列，以及系统剪贴板读写 |
-| **窗口与区域截屏** | 单窗口截屏（支持后台无干扰截屏）与全屏/指定区域截屏，支持直接返回原始 PNG 图片 |
-| **找图、找色与文字识别** | 模板找图返回可点击中心坐标、颜色区域监测、自定义目标图比对、系统自带文字识别与关键词监测 |
-| **多渠道消息与告警通知** | 支持 **Bark / 企业微信群 / 飞书群 / 通用 Webhook**，既可主动发送日常业务消息，也可订阅事件自动告警 |
-| **受控命令与外部工具** | 分级权限控制本机命令执行，支持超时与输出截断；支持调度登记的外部只读工具 |
-| **应用与系统服务** | 受控启动应用、安全结束进程（内置系统关键进程保护）与枚举系统服务 |
+| **窗口与区域截屏** | 单窗口截屏（支持后台截屏）与全屏/指定区域截屏，支持直接返回原始 PNG 图片 |
+| **找图、找色与文字识别** | 模板找图返回可点击中心坐标、颜色监测、自定义图库比对、系统自带文字识别与关键词监测 |
+| **多渠道消息与告警通知** | 支持 **Bark / 企业微信群 / 飞书群 / 通用 Webhook**，支持正常消息主动推送与事件自动告警 |
+| **受控命令与外部工具** | 分级权限控制本机命令执行，支持超时与输出截断；支持调度已登记的外部只读工具 |
+| **应用与系统服务** | 受控启动应用、安全结束进程（保护系统关键进程）与枚举系统服务 |
 | **防休眠与会话状态** | 查询当前桌面会话状态，按需开启或关闭防休眠与防息屏保活 |
 | **文件与日志操作** | 列目录、读取大日志尾部内容、计算文件校验值与安全写入文件 |
-| **快速文件检索** | 构建文件索引并按名称、扩展名、类型、大小与时间快速检索 |
-| **定时任务排程** | 支持固定周期、Cron 与一次性定时任务，支持多步骤串联、暂停恢复、手动触发与执行历史查询 |
-| **授权与安全护栏** | 一次性持久化授权管理（避免重复授权确认）、一键暂停/恢复自动化以及审计事件查询 |
+| **快速文件检索** | 建立文件索引并按名称、扩展名、类型、大小与时间快速检索 |
+| **定时任务排程** | 支持固定周期、Cron 与一次性定时任务，支持多步骤编排、暂停恢复、手动触发与执行历史查询 |
+| **授权与安全护栏** | 一次性授权管理（避免重复授权弹窗）、一键暂停/恢复自动化以及审计事件查询 |
 
 ---
 
@@ -64,7 +94,7 @@
 
 | 版本变体 | 包含协议与功能 | 适用场景 |
 | :--- | :--- | :--- |
-| **`full` 全功能版** | HTTP REST + WebSocket + gRPC + MCP + 全部功能模块 | 推荐默认使用，完整支持所有协议 |
+| **`full` 全功能版** | HTTP REST + WebSocket + gRPC + MCP + 全部功能模块 | 推荐默认使用，完整支持全部协议 |
 | **`lite` 精简版** | HTTP REST + WebSocket + MCP + 全部功能模块（不含 gRPC） | 追求更小包体、仅需 HTTP/WS/MCP 的场景 |
 
 | 平台 | 架构说明 |
@@ -87,25 +117,115 @@
 .\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
 ```
 
-### 2. 验证服务可用性
-
-```bash
-# 健康检查（免鉴权）
-curl -m 5 http://127.0.0.1:9100/health
-
-# 查看服务能力目录
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs
-
-# 获取 AI Agent 操作指引
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs/ai-prompt
-```
-
-### 3. Windows 开机自启配置（可选）
+### 2. Windows 一次性开机自启配置（可选）
 
 在管理员权限终端运行一次，按提示注册系统计划任务即可长期静默运行：
 
 ```powershell
 .\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
+```
+
+---
+
+## `curl` 调用示例
+
+> 以下示例默认服务运行在 `http://127.0.0.1:9100`，鉴权密钥为 `your-secret`。
+
+### 1. 健康检查与获取 AI 操作说明
+
+```bash
+# 存活检查（无需鉴权）
+curl -m 5 http://127.0.0.1:9100/health
+
+# 查询服务状态与已启用功能
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/status
+
+# 获取给 AI Agent 使用的中文操作指引
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs/ai-prompt
+```
+
+### 2. 日常运维巡检（硬件、DNS、端口与日志尾）
+
+```bash
+# 硬件总览（CPU / 内存 / 显卡 / 磁盘）
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/hardware/snapshot
+
+# 域名 DNS 解析测速
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"host":"example.com","port":443}' \
+  http://127.0.0.1:9100/api/v1/network/dns/resolve
+
+# 查询本机监听端口与对应进程
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/network/ports?limit=30"
+
+# 读取大日志文件最后 100 行
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"path":"/var/log/app.log","max_lines":100}' \
+  http://127.0.0.1:9100/api/v1/files/tail
+```
+
+### 3. 查找 IM / 浏览器窗口并后台截屏保存 PNG
+
+```bash
+# 按标题或进程名枚举桌面窗口（如微信、企微、飞书、Chrome、Edge）
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/windows?title_contains=Chrome&visible_only=true"
+
+# 截取全屏或指定区域，直接输出原始 PNG 文件
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"region":[0,0,1280,720]}' \
+  -o screen.png \
+  "http://127.0.0.1:9100/api/v1/capture/region?raw=true"
+```
+
+### 4. 模板找图、像素找色与系统文字识别（命中可自动发通知）
+
+```bash
+# 在当前屏幕画面中查找按钮/图标模板，返回可点击中心坐标
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"template_path":"/path/to/button.png","threshold":0.88,"notify_on_match":true,"alert_label":"目标弹窗出现"}' \
+  http://127.0.0.1:9100/api/v1/vision/find-image
+
+# 监测画面红点/状态灯颜色
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"rgb":[245,30,30],"tolerance":12,"min_pixels":20,"notify_on_match":true,"alert_label":"新消息红点"}' \
+  http://127.0.0.1:9100/api/v1/vision/find-color
+
+# 调用系统自带文字识别，检测到关键词时自动推送告警
+curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"contains_text":"异常","notify_on_match":true,"alert_label":"界面异常提示"}' \
+  http://127.0.0.1:9100/api/v1/vision/ocr
+```
+
+### 5. 多渠道消息与告警通知（Bark / 企微群 / 飞书群 / Webhook）
+
+```bash
+# 新增通知渠道（kind 支持：bark / wecom / feishu / webhook）
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"name":"运维告警群","kind":"feishu","url":"https://open.feishu.cn/open-apis/bot/v2/hook/xxx","secret":"your-sign-secret","subscribe_events":["vision.matched","vision.ocr_matched","schedule.failed"],"cooldown_seconds":30}' \
+  http://127.0.0.1:9100/api/v1/notify/channels
+
+# 主动发送一条正常业务通知到所有已启用渠道
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"title":"巡检播报","content":"主机与桌面服务运行正常","level":"info"}' \
+  http://127.0.0.1:9100/api/v1/notify/send
+```
+
+### 6. 快速文件检索与定时任务排程
+
+```bash
+# 为指定目录建立文件索引并快速检索
+curl -m 30 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"roots":["/Users/me/projects"]}' \
+  http://127.0.0.1:9100/api/v1/index/rebuild
+
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"query":"config","ext":"json","limit":10}' \
+  http://127.0.0.1:9100/api/v1/index/search
+
+# 创建每 5 分钟巡检一次的定时任务
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"name":"定时硬件巡检","trigger":{"kind":"interval","seconds":300},"steps":[{"method":"hardware.snapshot","params":{}}]}' \
+  http://127.0.0.1:9100/api/v1/schedules
 ```
 
 ---
@@ -134,13 +254,13 @@ with open("screen.png", "wb") as f:
 
 # 4. 配置通知渠道并主动推送（支持 bark / wecom / feishu / webhook）
 cli.notify_create_channel(
-    "运维群",
+    "运维通知群",
     "feishu",
     "https://open.feishu.cn/open-apis/bot/v2/hook/xxx",
     secret="your-secret",
     subscribe_events=["vision.matched", "vision.ocr_matched"],
 )
-cli.notify_send("巡检完成", "主机运行状态正常", level="info")
+cli.notify_send("巡检完成", "当前主机运行正常", level="info")
 
 # 5. 找图与文字识别（命中可自动推送告警）
 print(cli.vision_find_image({"kind": "region"}, template_path="btn.png", notify_on_match=True))
@@ -178,14 +298,14 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ## 文档与版本记录
 
-- 完整接口与错误码说明：[docs/API_REFERENCE.md](docs/API_REFERENCE.md)
-- 全部历史发布包与更新日志：[GitHub Releases](https://github.com/snamper/our-skydive/releases)
+- 完整接口与错误码手册：[docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+- 全部发行包与版本日志：[GitHub Releases](https://github.com/snamper/our-skydive/releases)
 
 ## 安全与使用提示
 
 - 请务必通过 `--token` 设置高强度访问密钥；如需对外网或局域网开放端口，请配合防火墙与内网隧道使用。
-- 默认命令模式为 `readonly`（只读安全模式），按需切换至 `scoped` 或 `full`。
-- 本工具仅限用于本人合法授权设备上的运维、测试与自动化任务。
+- 默认命令模式为 `readonly`（只读安全模式），请按实际需求切换至 `scoped` 或 `full`。
+- 本工具仅限用于本人合法授权设备上的运维、测试、家庭监护与自动化任务。
 
 ---
 
