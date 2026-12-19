@@ -12,7 +12,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 [![QQ Group](https://img.shields.io/badge/QQ%E6%B2%9F%E9%80%9A%E7%BE%A4-1138470143-12b7f5?style=flat-square)](#沟通交流群)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[定位亮点](#为什么选择-our-skydive) · [典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [快速开始](#快速开始) · [curl 示例](#curl-调用示例) · [沟通群](#沟通交流群)
+[定位亮点](#为什么选择-our-skydive) · [典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [curl 示例](#curl-调用示例) · [AI 提示词](docs/AI_PROMPT.md) · [沟通群](#沟通交流群)
 
 <br />
 
@@ -312,6 +312,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ## 文档与版本记录
 
+- AI Agent 操作提示词模板（开箱即用）：[docs/AI_PROMPT.md](docs/AI_PROMPT.md)
 - 完整接口与错误码手册：[docs/API_REFERENCE.md](docs/API_REFERENCE.md)
 - 全部发行包与版本日志：[GitHub Releases](https://github.com/snamper/our-skydive/releases)
 
