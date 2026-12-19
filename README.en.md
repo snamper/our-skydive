@@ -120,25 +120,58 @@ Download the prebuilt archive for your OS and architecture from **[GitHub Releas
 
 ---
 
-## Quick Start
+## Installation & Quick Start
 
-### 1. Run the Daemon
+### Option 1: One-Line Auto Install (Recommended)
+
+Copy and run a single command to automatically detect your OS & CPU architecture, verify SHA-256, and finish installation:
+
+**macOS / Linux:**
+```bash
+curl -fsSL https://raw.githubusercontent.com/snamper/our-skydive/main/install.sh | bash
+```
+
+**Windows (PowerShell):**
+```powershell
+irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
+```
+
+> Optional: Set `OUR_SKYDIVE_EDITION=lite` (macOS/Linux) or `$env:OUR_SKYDIVE_EDITION="lite"` (Windows) before running to install the lighter edition.
+
+### Option 2: Manual Download from GitHub Releases
+
+1. Download the archive for your platform and `checksums.sha256` from [GitHub Releases](https://github.com/snamper/our-skydive/releases);
+2. Extract `our-skydive-daemon` (`our-skydive-daemon.exe` on Windows) along with `sdk/python/our_skydive_client.py` and docs.
+
+### Run the Daemon
 
 ```bash
 # macOS / Linux (Default ports: 9100 HTTP/WS/MCP, 9101 gRPC)
-./our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
 
 # Windows PowerShell
 .\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
 ```
 
-### 2. Optional One-Time Windows Startup Task
+> **Optional One-Time Windows Startup Task**: Run once in an Administrator terminal to register a silent startup task:
+> ```powershell
+> .\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
+> ```
 
-Run once in an Administrator terminal to register a silent startup task:
+### Direct GitHub Resource URLs (No Repo Clone Needed)
 
-```powershell
-.\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
-```
+- **Fetch English AI Prompt directly**:
+  ```bash
+  curl -fsSL -m 10 https://raw.githubusercontent.com/snamper/our-skydive/main/docs/AI_PROMPT.en.md -o AI_PROMPT.en.md
+  ```
+- **Fetch Chinese AI Prompt directly**:
+  ```bash
+  curl -fsSL -m 10 https://raw.githubusercontent.com/snamper/our-skydive/main/docs/AI_PROMPT.md -o AI_PROMPT.md
+  ```
+- **Query latest release metadata (GitHub API)**:
+  ```bash
+  curl -fsSL -m 10 https://api.github.com/repos/snamper/our-skydive/releases/latest
+  ```
 
 ---
 

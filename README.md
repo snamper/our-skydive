@@ -121,25 +121,58 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 
 ---
 
-## 快速开始
+## 安装与使用
 
-### 1. 解压并启动
+### 方式一：一行命令自动安装（推荐）
+
+复制以下任意一行到终端回车，自动识别系统与芯片架构、校验完整性并完成安装：
+
+**macOS / Linux：**
+```bash
+curl -fsSL https://raw.githubusercontent.com/snamper/our-skydive/main/install.sh | bash
+```
+
+**Windows（PowerShell）：**
+```powershell
+irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
+```
+
+> 可选：安装精简版（`lite`）只需在命令前加上 `OUR_SKYDIVE_EDITION=lite`（macOS/Linux）或先执行 `$env:OUR_SKYDIVE_EDITION="lite"`（Windows）。
+
+### 方式二：手动从 GitHub Releases 下载
+
+1. 打开 [Releases 页面](https://github.com/snamper/our-skydive/releases) 下载对应系统压缩包与 `checksums.sha256`；
+2. 解压后得到 `our-skydive-daemon`（Windows 为 `our-skydive-daemon.exe`）以及配套的 `sdk/python/our_skydive_client.py` 与文档。
+
+### 启动服务
 
 ```bash
 # macOS / Linux（默认端口：9100 HTTP/WS/MCP，9101 gRPC）
-./our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
 
 # Windows PowerShell
 .\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
 ```
 
-### 2. Windows 一次性开机自启配置（可选）
+> **Windows 一次性开机自启配置（可选）**：在管理员权限终端运行一次，按提示注册系统计划任务即可长期静默运行：
+> ```powershell
+> .\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
+> ```
 
-在管理员权限终端运行一次，按提示注册系统计划任务即可长期静默运行：
+### 直接调用 GitHub 在线资源（无需克隆仓库）
 
-```powershell
-.\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
-```
+- **直接拉取中文 AI 操作提示词**：
+  ```bash
+  curl -fsSL -m 10 https://raw.githubusercontent.com/snamper/our-skydive/main/docs/AI_PROMPT.md -o AI_PROMPT.md
+  ```
+- **直接拉取英文 AI 操作提示词**：
+  ```bash
+  curl -fsSL -m 10 https://raw.githubusercontent.com/snamper/our-skydive/main/docs/AI_PROMPT.en.md -o AI_PROMPT.en.md
+  ```
+- **查询最新版本号（GitHub API）**：
+  ```bash
+  curl -fsSL -m 10 https://api.github.com/repos/snamper/our-skydive/releases/latest
+  ```
 
 ---
 
