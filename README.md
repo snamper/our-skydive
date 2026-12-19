@@ -1,10 +1,10 @@
 <div align="center">
 
-# `our-skydive`
+# Our-Skydive
 
-**轻量级、跨平台通用主机与桌面控制执行服务**
+**轻量级、跨平台无头 Computer Use 与通用主机桌面控制服务**
 
-零界面 · 极低资源占用 · HTTP REST / WebSocket / gRPC / MCP 四协议合一
+Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · HTTP / WebSocket / gRPC / MCP 四协议合一
 
 [![Release](https://img.shields.io/github/v/release/snamper/our-skydive?style=flat-square&color=007ec6)](https://github.com/snamper/our-skydive/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea44f?style=flat-square)](https://github.com/snamper/our-skydive/releases)
@@ -12,11 +12,11 @@
 [![QQ Group](https://img.shields.io/badge/QQ%E6%B2%9F%E9%80%9A%E7%BE%A4-1138470143-12b7f5?style=flat-square)](#沟通交流群)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [快速开始](#快速开始) · [curl 示例](#curl-调用示例) · [生态接入](#接入方式) · [沟通群](#沟通交流群)
+[定位亮点](#为什么选择-our-skydive) · [典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [快速开始](#快速开始) · [curl 示例](#curl-调用示例) · [沟通群](#沟通交流群)
 
 <br />
 
-<img src="assets/hero-overview.jpg" alt="our-skydive 产品功能全景图" width="100%" />
+<img src="assets/hero-overview.jpg" alt="Our-Skydive 产品功能全景图" width="100%" />
 
 </div>
 
@@ -24,9 +24,23 @@
 
 ## 简介
 
-`our-skydive` 是一款面向 **AI Agent、桌面自动化、日常与远程运维、IM 协同及多语言业务系统** 的跨平台主机与桌面控制执行服务。单文件直接运行，无界面干扰、不抢人工鼠标，一套服务即可提供系统探测、桌面操控、截屏找图、文字识别、快速文件检索、定时排程与多渠道消息通知能力。
+**Our-Skydive** 是一款面向 **AI Agent（Computer Use）、桌面自动化（RPA）、IM 客户端协同、日常与远程运维及家庭数字守护** 的跨平台无头电脑控制执行服务（Headless Computer Use Gateway）。
+
+受到 **Skydive / Open-Skydive / Freefall** 等新一代桌面智能操控理念启发，**Our-Skydive** 将「不抢人工鼠标的后台操控（Background Control）」「人工优先即时接管（Human-in-the-Loop Override）」「模型无关（BYOM / Model-Agnostic）」进一步演进为 **零界面、极低占用、可被任意 AI 客户端与业务系统直接调用的跨平台执行服务**。
 
 > **说明**：本仓库为对外公开分发仓库，仅提供 **功能介绍、接口使用文档与预编译 Release 安装包**。
+
+---
+
+## 为什么选择 Our-Skydive？
+
+| 维度 | 传统交互式桌面 Agent（如 Skydive / Open-Skydive / Freefall） | Our-Skydive |
+| :--- | :--- | :--- |
+| **产品形态** | 面向单人交互的语音/界面客户端应用 | **无头服务化单文件（Headless Daemon）**，零界面干扰，如需前端可自由连接 |
+| **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / gRPC / MCP（25 工具）**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / curl 脚本均可直连 |
+| **人工优先与后台控制** | 支持人工打断与部分后台控制 | 优先无干扰后台交互与后台截屏，检测到人工移动鼠标或按键自动退让，支持幂等键防误重复点击 |
+| **平台覆盖** | 多以 macOS 为主，部分依赖本地运行环境 | **全平台原生单文件**覆盖 Windows（x64/ARM64）、macOS（Apple Silicon/Intel/Universal）、Linux（x64/ARM64） |
+| **运维与扩展生态** | 聚焦对话式桌面操作 | 内置 **硬件/GPU/DNS/端口巡检、快速文件检索、日志读取、定时任务排程、找图/找色/文字识别、Bark/企微/飞书/Webhook 通知中心** 一站式闭环 |
 
 ---
 
