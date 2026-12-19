@@ -1,0 +1,320 @@
+<div align="center">
+
+# Our-Skydive
+
+**Lightweight Cross-Platform Headless Computer Use & Desktop Control Gateway**
+
+Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · HTTP / WebSocket / gRPC / MCP
+
+[简体中文](README.md) · **English**
+
+[![Release](https://img.shields.io/github/v/release/snamper/our-skydive?style=flat-square&color=007ec6)](https://github.com/snamper/our-skydive/releases)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea44f?style=flat-square)](https://github.com/snamper/our-skydive/releases)
+[![Protocols](https://img.shields.io/badge/protocols-HTTP%20%7C%20WS%20%7C%20gRPC%20%7C%20MCP-6f42c1?style=flat-square)](#integrations)
+[![QQ Group](https://img.shields.io/badge/QQ%20Group-1138470143-12b7f5?style=flat-square)](#community)
+[![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
+
+[Why Our-Skydive](#why-our-skydive) · [Use Cases](#use-cases) · [Features](#core-modules) · [Downloads](#downloads) · [curl Examples](#curl-examples) · [AI Prompt](docs/AI_PROMPT.en.md) · [Community](#community)
+
+<br />
+
+<img src="assets/hero-overview.jpg" alt="Our-Skydive Product Overview" width="100%" />
+
+</div>
+
+---
+
+## Overview
+
+**Our-Skydive** is a lightweight, cross-platform **Headless Computer Use & Desktop Control Gateway** built for **AI Agents, Desktop Automation (RPA), IM Client Collaboration, Daily & Remote Operations, and Family Device Guarding**.
+
+Inspired by next-generation desktop computer-use projects such as **Skydive**, **Open-Skydive**, and **Freefall**, **Our-Skydive** brings *non-intrusive background control*, *human-in-the-loop override*, and *Bring Your Own Model (BYOM)* into a **zero-GUI, ultra-low-footprint, single-binary service** that any AI client, workflow engine, or script can call directly.
+
+> **Note**: This is the public distribution repository containing **product documentation, usage guides, and prebuilt Release binaries only**.
+
+---
+
+## Why Our-Skydive?
+
+| Dimension | Interactive Desktop Agents (e.g., Skydive / Open-Skydive / Freefall) | Our-Skydive |
+| :--- | :--- | :--- |
+| **Form Factor** | Interactive desktop/voice app for single-user sessions | **Headless single-binary daemon** — zero GUI footprint, connect any web or native UI if needed |
+| **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / gRPC / MCP (25 tools)** for Claude, GPT, Gemini, DeepSeek, Ollama, Python, Go, Java, or `curl` |
+| **Human-First Safety** | Supports manual interruption & basic background actions | Prioritizes non-intrusive background actions & background capture, automatically yields on physical mouse/keyboard input, and supports idempotency keys to prevent duplicate clicks |
+| **Platform Coverage** | Primarily macOS-first or runtime-dependent | **Native single binary** across Windows (x64/ARM64), macOS (Apple Silicon/Intel/Universal), and Linux (x64/ARM64) |
+| **Ops & Alerting Ecosystem** | Focused on conversational desktop tasks | Built-in **hardware/GPU/DNS/port diagnostics, instant file search, log tailing, scheduled workflows, image/color matching, OCR, and Bark / WeCom / Feishu / Webhook notifications** |
+
+---
+
+## Use Cases
+
+### 1. Multi-IM Desktop Automation & Collaboration
+
+Control and monitor major desktop messaging apps including **WeChat, WeCom, Feishu / Lark, DingTalk, QQ, Telegram, and Slack** — locate windows, interact without hijacking the user's cursor, capture windows in the background, watch unread indicators or popups, and yield immediately whenever a human steps in.
+
+<div align="center">
+  <img src="assets/im-automation.jpg" alt="Multi-IM Desktop Automation & Collaboration" width="96%" />
+</div>
+
+### 2. Daily Operations & Remote Ops Integration
+
+Plug directly into existing monitoring dashboards, ticketing systems, bastion hosts, or ops automation pipelines without deploying heavy agents:
+- Inspect **CPU, memory, GPU, disk, network interfaces, system proxy, listening ports, and processes** from a unified API;
+- **Flush DNS, run TCP connectivity checks, read large log tails, trim high-memory processes, safely terminate stuck processes, list system services**, and run controlled troubleshooting commands on demand or on a schedule.
+
+### 3. More Real-World Scenarios
+
+<div align="center">
+  <img src="assets/use-cases.jpg" alt="Our-Skydive Real-World Use Cases" width="96%" />
+</div>
+
+| Scenario | Highlights |
+| :--- | :--- |
+| **Family & Lifestyle Device Guarding** | Safeguard children/student browsing & online study sessions, remind on screen-time or gaming limits, and assist elderly family members remotely. Pair with scheduled checks or external content-safety tools to send instant alerts to parents via **Bark / WeCom / Feishu / Webhook** and apply configured window or process rules |
+| **AI Agent Digital Employee (MCP)** | Connect Claude, Cursor, ChatGPT, or custom agents via 25 MCP tools so AI can see screens, read text, locate buttons, inspect host health, and operate apps safely |
+| **Visual Monitoring & Multi-Channel Alerting** | Combine background capture, template image matching, color detection, custom image watchlists, and OCR to detect errors, disconnects, badges, or keywords and alert **Bark / WeCom / Feishu / Webhook** in real time |
+| **Unattended Multi-Machine Management** | Keep hosts awake, batch-inspect Windows / macOS / Linux fleets, push scheduled workflows, and manage one-time persistent capability grants without repeated prompts |
+| **Desktop RPA & Business Operations** | Automate repetitive clicks, form entry, report exports, and sync jobs across ERP, CRM, finance, e-commerce, and office desktop apps |
+| **Cross-Platform UI & Regression Testing** | Launch target apps, wait for UI elements, run input sequences, capture PNG evidence, and verify on-screen text and coordinates |
+| **Developer & Personal Productivity** | Search huge local codebases and document trees rapidly, diagnose port conflicts or proxy issues in one call, tail logs, and sync clipboards |
+
+---
+
+## Core Modules
+
+| Module | Capabilities |
+| :--- | :--- |
+| **Self-Describing Docs & AI Prompt** | Machine-readable capability catalog and ready-to-use AI System Prompt endpoints |
+| **System & Hardware Inspection** | Service status, host info, CPU, memory, GPUs, disks, display topology, process list, and memory trimming |
+| **Network & DNS Diagnostics** | Network interfaces, DNS resolution latency, DNS cache flush, TCP port ping, listening port-to-PID mapping, and proxy status |
+| **Window Management** | Enumerate desktop windows and control visibility, focus, minimize, maximize, restore, move, and resize |
+| **UI Element Control** | Read UI trees, find controls, wait for element state changes, and invoke background semantic actions |
+| **Input & Clipboard** | Dispatch clicks, scrolls, hotkeys, and text input sequences; read and write the system clipboard |
+| **Window & Region Capture** | Single-window capture (with background mode) and full/partial screen capture with direct raw PNG output |
+| **Image, Color & Text Recognition (OCR)** | Template image matching with click coordinates, color pixel monitoring, custom image watchlist matching, and native OS text recognition with keyword alerts |
+| **Multi-Channel Notifications** | Send proactive messages or automated event alerts to **Bark, WeCom, Feishu (with signing), and generic HTTP Webhooks** |
+| **Controlled Commands & Helpers** | Tiered-policy command execution with timeouts and output limits, plus registered read-only helper execution |
+| **Apps & System Services** | Launch applications, safely terminate processes (with critical system process protection), and list OS services |
+| **Power & Session Control** | Inspect active desktop session state and toggle wake-lock / keep-display-on protection |
+| **File & Log Operations** | List directories, tail large logs safely, compute file checksums, and perform atomic text writes |
+| **Instant File Search** | Build local file indexes and query rapidly by keyword, extension, type, size, or modification time |
+| **Scheduled Workflows** | Interval, Cron, and one-shot scheduled multi-step pipelines with pause/resume, manual trigger, and run history |
+| **Grants & Safety Guard** | One-time persistent authorization management (no repeated prompts), instant pause/resume guard, and audit log |
+
+---
+
+## Downloads
+
+Download the prebuilt archive for your OS and architecture from **[GitHub Releases](https://github.com/snamper/our-skydive/releases)** (every release includes `checksums.sha256`):
+
+| Edition | Included Protocols & Modules | Best For |
+| :--- | :--- | :--- |
+| **`full`** | HTTP REST + WebSocket + gRPC + MCP + all modules | Recommended default with full protocol support |
+| **`lite`** | HTTP REST + WebSocket + MCP + all modules (without gRPC) | Smaller footprint when gRPC is not needed |
+
+| Platform | Available Targets |
+| :--- | :--- |
+| **macOS** | `macos-arm64` (Apple Silicon), `macos-x64` (Intel), `macos-universal` |
+| **Windows** | `windows-x64`, `windows-arm64` |
+| **Linux** | `linux-x64`, `linux-arm64` |
+
+---
+
+## Quick Start
+
+### 1. Run the Daemon
+
+```bash
+# macOS / Linux (Default ports: 9100 HTTP/WS/MCP, 9101 gRPC)
+./our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+
+# Windows PowerShell
+.\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+```
+
+### 2. Optional One-Time Windows Startup Task
+
+Run once in an Administrator terminal to register a silent startup task:
+
+```powershell
+.\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
+```
+
+---
+
+## `curl` Examples
+
+> Examples below assume the daemon runs at `http://127.0.0.1:9100` with token `your-secret`.
+
+### 1. Health Check & AI Guide
+
+```bash
+# Health probe (no auth required)
+curl -m 5 http://127.0.0.1:9100/health
+
+# Service status & enabled capabilities
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/status
+
+# Fetch live AI Agent operating prompt
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs/ai-prompt
+```
+
+### 2. Daily & Remote Ops Diagnostics
+
+```bash
+# Hardware snapshot (CPU / RAM / GPU / Disks)
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/hardware/snapshot
+
+# DNS resolution & latency check
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"host":"example.com","port":443}' \
+  http://127.0.0.1:9100/api/v1/network/dns/resolve
+
+# Listening ports and owning processes
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/network/ports?limit=30"
+
+# Tail the last 100 lines of a large log file
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"path":"/var/log/app.log","max_lines":100}' \
+  http://127.0.0.1:9100/api/v1/files/tail
+```
+
+### 3. Enumerate IM / Browser Windows & Capture Raw PNG
+
+```bash
+# List visible browser or IM windows (e.g., Chrome, WeChat, Slack, Feishu)
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/windows?title_contains=Chrome&visible_only=true"
+
+# Capture a screen region directly to a PNG file
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"region":[0,0,1280,720]}' \
+  -o screen.png \
+  "http://127.0.0.1:9100/api/v1/capture/region?raw=true"
+```
+
+### 4. Find Image, Detect Color & Run Native OCR (with Auto-Alert)
+
+```bash
+# Template image matching returning clickable center coordinates
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"template_path":"/path/to/button.png","threshold":0.88,"notify_on_match":true,"alert_label":"Target Popup Detected"}' \
+  http://127.0.0.1:9100/api/v1/vision/find-image
+
+# Color badge / status indicator detection
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"rgb":[245,30,30],"tolerance":12,"min_pixels":20,"notify_on_match":true,"alert_label":"Unread Badge"}' \
+  http://127.0.0.1:9100/api/v1/vision/find-color
+
+# Native OS OCR with keyword match alert
+curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"source":{"kind":"region"},"contains_text":"Error","notify_on_match":true,"alert_label":"UI Error Alert"}' \
+  http://127.0.0.1:9100/api/v1/vision/ocr
+```
+
+### 5. Multi-Channel Notifications (Bark / WeCom / Feishu / Webhook)
+
+```bash
+# Register a notification channel (kind: bark | wecom | feishu | webhook)
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"name":"Ops Alerts","kind":"webhook","url":"https://example.com/hook","secret":"your-sign-secret","subscribe_events":["vision.matched","vision.ocr_matched","schedule.failed"],"cooldown_seconds":30}' \
+  http://127.0.0.1:9100/api/v1/notify/channels
+
+# Send a proactive message to all enabled channels
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"title":"Health Check","content":"Host and desktop gateway are healthy","level":"info"}' \
+  http://127.0.0.1:9100/api/v1/notify/send
+```
+
+### 6. Instant File Search & Scheduled Tasks
+
+```bash
+# Index directories and search rapidly
+curl -m 30 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"roots":["/Users/me/projects"]}' \
+  http://127.0.0.1:9100/api/v1/index/rebuild
+
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"query":"config","ext":"json","limit":10}' \
+  http://127.0.0.1:9100/api/v1/index/search
+
+# Create a scheduled health inspection every 5 minutes
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"name":"Periodic Hardware Check","trigger":{"kind":"interval","seconds":300},"steps":[{"method":"hardware.snapshot","params":{}}]}' \
+  http://127.0.0.1:9100/api/v1/schedules
+```
+
+---
+
+## Integrations
+
+### Python SDK (Zero-dependency `sdk/python/our_skydive_client.py` bundled in Releases)
+
+```python
+from our_skydive_client import OurSkydiveClient
+
+cli = OurSkydiveClient("http://127.0.0.1:9100", token="your-secret")
+
+print(cli.hardware_snapshot())
+print(cli.dns_resolve("example.com"))
+print(cli.listening_ports(limit=20))
+
+cli.index_rebuild(roots=["/Users/me/projects"])
+print(cli.index_search("config", ext="json", limit=10))
+
+with open("screen.png", "wb") as f:
+    f.write(cli.capture_region_png())
+
+cli.notify_send("Inspection Complete", "All systems nominal", level="info")
+print(cli.vision_ocr({"kind": "region"}, contains_text="Error", notify_on_match=True))
+```
+
+### MCP Server (25 Tools for AI Clients & IDEs)
+
+- **Streamable HTTP (Recommended)**: `http://127.0.0.1:9100/mcp` with header `Authorization: Bearer your-secret`
+- **Stdio Mode**:
+  ```json
+  {
+    "mcpServers": {
+      "our-skydive": {
+        "command": "/path/to/our-skydive-daemon",
+        "args": ["--mcp-stdio", "--command-mode", "readonly"]
+      }
+    }
+  }
+  ```
+
+### WebSocket RPC & Events
+
+Connect to `ws://127.0.0.1:9100/ws` (`Authorization: Bearer your-secret` or `?token=your-secret`):
+
+```json
+{"type": "call", "id": "req-1", "method": "hardware.snapshot", "params": {}, "idempotency_key": "uuid-001"}
+{"type": "subscribe", "events": true, "last_seq": 10}
+{"type": "cancel", "id": "req-1"}
+```
+
+---
+
+## Documentation & Releases
+
+- Ready-to-use AI Agent Prompt Guide: [docs/AI_PROMPT.en.md](docs/AI_PROMPT.en.md) ([中文版](docs/AI_PROMPT.md))
+- API Reference & Error Codes: [docs/API_REFERENCE.md](docs/API_REFERENCE.md)
+- All Releases & Changelogs: [GitHub Releases](https://github.com/snamper/our-skydive/releases)
+
+## Security & Responsible Use
+
+- Always configure a strong `--token` secret; protect exposed ports behind firewalls or private tunnels.
+- Command execution defaults to `readonly`; enable `scoped` or `full` only when required.
+- Use strictly on devices you own or are explicitly authorized to manage.
+
+---
+
+## Community
+
+Questions, release updates, and feedback are welcome in our **QQ Community Group**:
+
+- **QQ Group**: `1138470143`
+
+<div align="center">
+  <img src="assets/qq-group.jpg" alt="QQ Community Group QR 1138470143" width="260" />
+</div>

@@ -1,5 +1,7 @@
 # Our-Skydive — AI Agent 操作提示词（System Prompt）
 
+**简体中文** · [English](AI_PROMPT.en.md)
+
 > 本文档可直接复制到 **Claude、ChatGPT、Gemini、DeepSeek、Cursor、Antigravity、Dify、Coze** 或自研 AI Agent 的系统提示词（System Prompt）中，让 AI 无需学习即可安全、准确地调用 `Our-Skydive` 全部能力。
 >
 > 如服务已启动，也可直接通过接口动态拉取当前主机的实时版本：`GET /api/v1/docs/ai-prompt`。
