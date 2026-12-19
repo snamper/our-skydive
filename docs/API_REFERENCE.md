@@ -79,8 +79,21 @@
 - `GET /api/v1/auth/status` (`auth.status`) / `POST /api/v1/auth/grant-once` (`auth.grant_once`) / `POST /api/v1/auth/revoke` (`auth.revoke`)
 - `GET /api/v1/guard` (`guard.status`) / `POST /api/v1/guard/pause` (`guard.pause`) / `GET /api/v1/events/recent` (`events.recent`)
 
+### 多渠道消息与告警通知中心（v0.3.0）
+- `GET/POST /api/v1/notify/channels` (`notify.channels.list` / `notify.channels.create`) — 支持 `bark` / `wecom` / `feishu`（HMAC-SHA256 加签）/ `webhook`
+- `DELETE /api/v1/notify/channels/{id}` (`notify.channels.delete`) / `POST /{id}/toggle` (`notify.channels.toggle`) / `POST /{id}/test` (`notify.test`)
+- `POST /api/v1/notify/send` (`notify.send`) — 主动推送正常业务通知或外部风控结果
+
+### 轻量找图/找色、自定义图库与系统自带零体积 OCR（v0.3.0）
+- `POST /api/v1/vision/find-image` (`vision.find_image`) — 纯 Rust 两阶段模板找图，返回可点击中心坐标 `(center_x, center_y)`
+- `POST /api/v1/vision/find-color` (`vision.find_color`) — RGB 容差像素找色，返回命中像素数、占比与质心坐标
+- `GET/POST /api/v1/vision/watchlist` (`vision.watchlist.list` / `vision.watchlist.add`) / `DELETE /{id}` (`vision.watchlist.delete`) — 64-bit dHash 指纹登记（不存原图，上限 200 条）
+- `POST /api/v1/vision/match-watchlist` (`vision.match_watchlist`) — 比对自定义图库，命中可选自动推送 `vision.watchlist_hit`
+- `POST /api/v1/vision/ocr` (`vision.ocr`) — 自动判断系统调用原生零体积 OCR（Windows WinRT `OcrEngine` / macOS `Vision.framework` / Linux `tesseract`），支持 `contains_text` 关键词命中自动推送 `vision.ocr_matched`
+- **内存安全护栏**：单图 PNG ≤ 8MB、解码像素 ≤ 4K (`3840×2160`)、全局最多 2 路并发视觉/OCR 任务、零图片常驻缓存
+
 ---
 
-## 3. MCP 工具完整清单（23 个）
+## 3. MCP 工具完整清单（25 个）
 
-`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`。
+`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`。

@@ -13,7 +13,7 @@
   - **HTTP REST** (`/api/v1/*`)：通用微服务、脚本、RuleGo 与二进制截屏直传（`?raw=true`）
   - **WebSocket** (`/ws`)：双向 JSON-RPC、`cancel(id)` 取消排队任务、`subscribe(last_seq)` 断线无损补发、15s 心跳剔除死链、独立 64 槽背压隔离
   - **gRPC** (`:9101`)：强类型高性能调用、`CaptureWindow` 原生 `bytes` 零 Base64 膨胀、`SubscribeEvents` 服务端流
-  - **MCP** (`POST /mcp` Streamable HTTP & `--mcp-stdio`)：原生暴露 **23 个高内聚 AI 工具**、原生 MCP `image` 截屏块与 `prompts/get` 官方操作提示词
+  - **MCP** (`POST /mcp` Streamable HTTP & `--mcp-stdio`)：原生暴露 **25 个高内聚 AI 工具**、原生 MCP `image` 截屏块与 `prompts/get` 官方操作提示词
 - **自描述文档与 AI 提示词接口**：
   - `GET /api/v1/docs`：返回完整机器可读能力清单与接入规范
   - `GET /api/v1/docs/ai-prompt`：直接输出专为 AI Agent 编写的中文操作指南与安全提示词（Markdown / JSON）
@@ -28,10 +28,17 @@
   - 目录字典去重内存索引引擎，解决 Windows / macOS / Linux 系统搜索慢、漏隐藏目录的硬伤，几千上万文件百毫秒级建索引、**微秒级检索**（支持多词、扩展名、大文件排序、路径前缀）
 - **内置 SQLite 持久化定时排程器**：
   - 支持 `interval` / `cron` / `run_at` 与多步流水线编排，WAL 模式单连接防锁死 + 自动裁剪历史，遇人工接管自动 `skip` 或 `defer`
+- **多渠道消息与告警通知中心（v0.3.0 新增）**：
+  - 原生支持 **Bark (iOS)**、**企业微信群机器人**、**飞书群机器人（支持 HMAC-SHA256 安全加签）**、**通用 HTTP JSON Webhook（支持自定义 Header 与 `X-OurSkydive-Signature` 签名）**
+  - 既支持**正常业务消息主动推送**（`notify.send`），也支持**事件订阅自动告警**（`vision.matched` / `vision.watchlist_hit` / `vision.ocr_matched` / `guard.human_takeover` / `schedule.failed`），内置有界防刷屏冷却表
+- **纯 Rust 轻量找图/找色、自定义图库与系统自带零体积 OCR（v0.3.0 新增）**：
+  - 模板找图返回精确点击坐标 `(center_x, center_y)`、像素找色返回占比与质心、64-bit dHash 自定义图库（只存 8 字节指纹不存原图）
+  - **自动按操作系统分派零体积原生 OCR**：Windows 自动调用系统内置 **WinRT `OcrEngine`**、macOS 直接原生 FFI 链接系统 **`Vision.framework`**（零子进程零临时文件）、Linux 自动探测系统 **`tesseract`**
+  - **四道防 OOM 硬闸门**：单图 ≤ 8MB、解码像素 ≤ 4K、全局最多 2 路并发视觉任务、零图片常驻缓存；涉黄/暴力等重型内容审核由外部调用方拿到截屏后自行处理，再调 `notify.send` 推送结果
 
 ---
 
-## 15 大核心能力域一览
+## 17 大核心能力域一览
 
 | 能力域 | 代表方法 / 端点 | 核心用途 |
 | :--- | :--- | :--- |
@@ -50,6 +57,8 @@
 | **跨平台秒级文件检索** | `GET /api/v1/index/status`、`POST /api/v1/index/rebuild`、`/index/search` | 毫秒建索引、微秒多维检索、大文件定位 |
 | **持久化定时任务排程** | `GET/POST /api/v1/schedules`、`/{id}/pause\|resume\|trigger\|runs` | Cron/周期/一次性任务，人工接管自动避让 |
 | **单次持久化授权与护栏** | `GET /api/v1/auth/status`、`POST /auth/grant-once`、`/guard/pause` | 一次授权永久生效、禁止重复弹窗、一键急停 |
+| **多渠道消息与告警通知中心** | `GET/POST /api/v1/notify/channels`、`POST /notify/send`、`/{id}/test` | Bark / 企微群 / 飞书群加签 / 通用 Webhook，正常播报与事件告警合一 |
+| **轻量找图/找色与系统原生 OCR** | `POST /api/v1/vision/find-image`、`/find-color`、`/watchlist`、`/ocr` | 纯 Rust 找图找色、dHash 自定义图库、自动分派 Windows WinRT / macOS Vision / Linux tesseract |
 
 ---
 
@@ -110,6 +119,14 @@ with open("screen.png", "wb") as f:
 
 # 4. 一次性持久化授权（重复调用幂等，绝不重复授权）
 print(cli.auth_grant_once("dns_control", granted_by="admin"))
+
+# 5. 多渠道通知（Bark / 企微 / 飞书加签 / 通用 Webhook）
+cli.notify_create_channel("飞书告警群", "feishu", "https://open.feishu.cn/open-apis/bot/v2/hook/xxx", secret="your-sec", subscribe_events=["vision.ocr_matched"])
+cli.notify_send("日常巡检完成", "主机健康，常驻内存低占用", level="info")
+
+# 6. 纯 Rust 找图 + 系统自带零体积 OCR（自动按系统选择 WinRT / Apple Vision / tesseract）
+print(cli.vision_find_image({"kind": "region"}, template_path="button.png", notify_on_match=True))
+print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match=True))
 ```
 
 ### 2. MCP 接入（AI Agent / Claude / Cursor / Antigravity）
