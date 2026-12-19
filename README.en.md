@@ -143,20 +143,24 @@ irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
 1. Download the archive for your platform and `checksums.sha256` from [GitHub Releases](https://github.com/snamper/our-skydive/releases);
 2. Extract `our-skydive-daemon` (`our-skydive-daemon.exe` on Windows) along with `sdk/python/our_skydive_client.py` and docs.
 
-### Run the Daemon
+### Run & Manage the Daemon
+
+- Uses conflict-resistant high ports **`19100` (HTTP/WS/MCP)** and **`19101` (gRPC)** by default (customizable via `--port` / `--grpc-port`), with **automatic fallback to the next free port** on conflict (pass `--strict-port` to lock exact ports).
+- On Windows and macOS desktops, a lightweight native **system tray / menu bar icon** displays live status & port and lets you pause/resume, open docs, or quit cleanly (pass `--no-tray` for strictly headless servers).
 
 ```bash
-# macOS / Linux (Default ports: 9100 HTTP/WS/MCP, 9101 gRPC)
-our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+# macOS / Linux
+our-skydive-daemon --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
 
-# Windows PowerShell
-.\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+# Windows PowerShell (zero console window + system tray icon)
+our-skydive-daemon.exe --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
+
+# Gracefully stop the running daemon from any terminal (auto-detects active port)
+our-skydive-daemon stop --token your-secret
+
+# Print native startup service configuration for your OS (Windows / macOS / Linux)
+our-skydive-daemon install-service --host 0.0.0.0 --port 19100 --grpc-port 19101 --token your-secret
 ```
-
-> **Optional One-Time Windows Startup Task**: Run once in an Administrator terminal to register a silent startup task:
-> ```powershell
-> .\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
-> ```
 
 ### Direct GitHub Resource URLs (No Repo Clone Needed)
 
@@ -177,52 +181,52 @@ our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-se
 
 ## `curl` Examples
 
-> Examples below assume the daemon runs at `http://127.0.0.1:9100` with token `your-secret`.
+> Examples below assume the daemon runs at `http://127.0.0.1:19100` with token `your-secret`.
 
 ### 1. Health Check & AI Guide
 
 ```bash
 # Health probe (no auth required)
-curl -m 5 http://127.0.0.1:9100/health
+curl -m 5 http://127.0.0.1:19100/health
 
 # Service status & enabled capabilities
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/status
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/status
 
 # Fetch live AI Agent operating prompt
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs/ai-prompt
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/docs/ai-prompt
 ```
 
 ### 2. Daily & Remote Ops Diagnostics
 
 ```bash
 # Hardware snapshot (CPU / RAM / GPU / Disks)
-curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/hardware/snapshot
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/hardware/snapshot
 
 # DNS resolution & latency check
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"host":"example.com","port":443}' \
-  http://127.0.0.1:9100/api/v1/network/dns/resolve
+  http://127.0.0.1:19100/api/v1/network/dns/resolve
 
 # Listening ports and owning processes
-curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/network/ports?limit=30"
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/network/ports?limit=30"
 
 # Tail the last 100 lines of a large log file
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"path":"/var/log/app.log","max_lines":100}' \
-  http://127.0.0.1:9100/api/v1/files/tail
+  http://127.0.0.1:19100/api/v1/files/tail
 ```
 
 ### 3. Enumerate IM / Browser Windows & Capture Raw PNG
 
 ```bash
 # List visible browser or IM windows (e.g., Chrome, WeChat, Slack, Feishu)
-curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/windows?title_contains=Chrome&visible_only=true"
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/windows?title_contains=Chrome&visible_only=true"
 
 # Capture a screen region directly to a PNG file
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"region":[0,0,1280,720]}' \
   -o screen.png \
-  "http://127.0.0.1:9100/api/v1/capture/region?raw=true"
+  "http://127.0.0.1:19100/api/v1/capture/region?raw=true"
 ```
 
 ### 4. Find Image, Detect Color & Run Native OCR (with Auto-Alert)
@@ -231,17 +235,17 @@ curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # Template image matching returning clickable center coordinates
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"template_path":"/path/to/button.png","threshold":0.88,"notify_on_match":true,"alert_label":"Target Popup Detected"}' \
-  http://127.0.0.1:9100/api/v1/vision/find-image
+  http://127.0.0.1:19100/api/v1/vision/find-image
 
 # Color badge / status indicator detection
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"rgb":[245,30,30],"tolerance":12,"min_pixels":20,"notify_on_match":true,"alert_label":"Unread Badge"}' \
-  http://127.0.0.1:9100/api/v1/vision/find-color
+  http://127.0.0.1:19100/api/v1/vision/find-color
 
 # Native OS OCR with keyword match alert
 curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"contains_text":"Error","notify_on_match":true,"alert_label":"UI Error Alert"}' \
-  http://127.0.0.1:9100/api/v1/vision/ocr
+  http://127.0.0.1:19100/api/v1/vision/ocr
 ```
 
 ### 5. Multi-Channel Notifications (Bark / WeCom / Feishu / Webhook)
@@ -250,12 +254,12 @@ curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # Register a notification channel (kind: bark | wecom | feishu | webhook)
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"name":"Ops Alerts","kind":"webhook","url":"https://example.com/hook","secret":"your-sign-secret","subscribe_events":["vision.matched","vision.ocr_matched","schedule.failed"],"cooldown_seconds":30}' \
-  http://127.0.0.1:9100/api/v1/notify/channels
+  http://127.0.0.1:19100/api/v1/notify/channels
 
 # Send a proactive message to all enabled channels
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"title":"Health Check","content":"Host and desktop gateway are healthy","level":"info"}' \
-  http://127.0.0.1:9100/api/v1/notify/send
+  http://127.0.0.1:19100/api/v1/notify/send
 ```
 
 ### 6. Instant File Search & Scheduled Tasks
@@ -264,16 +268,16 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # Index directories and search rapidly
 curl -m 30 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"roots":["/Users/me/projects"]}' \
-  http://127.0.0.1:9100/api/v1/index/rebuild
+  http://127.0.0.1:19100/api/v1/index/rebuild
 
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"query":"config","ext":"json","limit":10}' \
-  http://127.0.0.1:9100/api/v1/index/search
+  http://127.0.0.1:19100/api/v1/index/search
 
 # Create a scheduled health inspection every 5 minutes
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"name":"Periodic Hardware Check","trigger":{"kind":"interval","seconds":300},"steps":[{"method":"hardware.snapshot","params":{}}]}' \
-  http://127.0.0.1:9100/api/v1/schedules
+  http://127.0.0.1:19100/api/v1/schedules
 ```
 
 ---
@@ -285,7 +289,7 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 ```python
 from our_skydive_client import OurSkydiveClient
 
-cli = OurSkydiveClient("http://127.0.0.1:9100", token="your-secret")
+cli = OurSkydiveClient("http://127.0.0.1:19100", token="your-secret")
 
 print(cli.hardware_snapshot())
 print(cli.dns_resolve("example.com"))
@@ -303,7 +307,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="Error", notify_on_match=
 
 ### MCP Server (25 Tools for AI Clients & IDEs)
 
-- **Streamable HTTP (Recommended)**: `http://127.0.0.1:9100/mcp` with header `Authorization: Bearer your-secret`
+- **Streamable HTTP (Recommended)**: `http://127.0.0.1:19100/mcp` with header `Authorization: Bearer your-secret`
 - **Stdio Mode**:
   ```json
   {
@@ -318,7 +322,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="Error", notify_on_match=
 
 ### WebSocket RPC & Events
 
-Connect to `ws://127.0.0.1:9100/ws` (`Authorization: Bearer your-secret` or `?token=your-secret`):
+Connect to `ws://127.0.0.1:19100/ws` (`Authorization: Bearer your-secret` or `?token=your-secret`):
 
 ```json
 {"type": "call", "id": "req-1", "method": "hardware.snapshot", "params": {}, "idempotency_key": "uuid-001"}

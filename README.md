@@ -144,20 +144,24 @@ irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
 1. 打开 [Releases 页面](https://github.com/snamper/our-skydive/releases) 下载对应系统压缩包与 `checksums.sha256`；
 2. 解压后得到 `our-skydive-daemon`（Windows 为 `our-skydive-daemon.exe`）以及配套的 `sdk/python/our_skydive_client.py` 与文档。
 
-### 启动服务
+### 启动与管理服务
+
+- 默认监听不易冲突的高位端口 **`19100`（HTTP/WS/MCP）** 与 **`19101`（gRPC）**，支持 `--port` / `--grpc-port` 随时自定义；遇到端口被占会自动顺延切换至空闲端口（加 `--strict-port` 可强锁端口）。
+- Windows 与 macOS 桌面环境默认提供极轻量**系统托盘 / 状态栏图标**（右键可查看运行状态与端口、一键暂停/恢复、打开文档、安全退出；纯无头服务器可传 `--no-tray`）。
 
 ```bash
-# macOS / Linux（默认端口：9100 HTTP/WS/MCP，9101 gRPC）
-our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+# macOS / Linux 启动
+our-skydive-daemon --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
 
-# Windows PowerShell
-.\our-skydive-daemon.exe --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-secret --command-mode readonly
+# Windows PowerShell 启动（零黑窗后台运行 + 右下角系统托盘图标）
+our-skydive-daemon.exe --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
+
+# 任意系统命令行一键优雅停止服务（自动识别实际监听端口）
+our-skydive-daemon stop --token your-secret
+
+# 按当前系统生成开机自启与一次性权限配置（Windows / macOS / Linux 通用）
+our-skydive-daemon install-service --host 0.0.0.0 --port 19100 --grpc-port 19101 --token your-secret
 ```
-
-> **Windows 一次性开机自启配置（可选）**：在管理员权限终端运行一次，按提示注册系统计划任务即可长期静默运行：
-> ```powershell
-> .\our-skydive-daemon.exe install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token your-secret
-> ```
 
 ### 直接调用 GitHub 在线资源（无需克隆仓库）
 
@@ -178,52 +182,52 @@ our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token your-se
 
 ## `curl` 调用示例
 
-> 以下示例默认服务运行在 `http://127.0.0.1:9100`，鉴权密钥为 `your-secret`。
+> 以下示例默认服务运行在 `http://127.0.0.1:19100`，鉴权密钥为 `your-secret`。
 
 ### 1. 健康检查与获取 AI 操作说明
 
 ```bash
 # 存活检查（无需鉴权）
-curl -m 5 http://127.0.0.1:9100/health
+curl -m 5 http://127.0.0.1:19100/health
 
 # 查询服务状态与已启用功能
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/status
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/status
 
 # 获取给 AI Agent 使用的中文操作指引
-curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/docs/ai-prompt
+curl -m 5 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/docs/ai-prompt
 ```
 
 ### 2. 日常运维巡检（硬件、DNS、端口与日志尾）
 
 ```bash
 # 硬件总览（CPU / 内存 / 显卡 / 磁盘）
-curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:9100/api/v1/hardware/snapshot
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/hardware/snapshot
 
 # 域名 DNS 解析测速
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"host":"example.com","port":443}' \
-  http://127.0.0.1:9100/api/v1/network/dns/resolve
+  http://127.0.0.1:19100/api/v1/network/dns/resolve
 
 # 查询本机监听端口与对应进程
-curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/network/ports?limit=30"
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/network/ports?limit=30"
 
 # 读取大日志文件最后 100 行
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"path":"/var/log/app.log","max_lines":100}' \
-  http://127.0.0.1:9100/api/v1/files/tail
+  http://127.0.0.1:19100/api/v1/files/tail
 ```
 
 ### 3. 查找 IM / 浏览器窗口并后台截屏保存 PNG
 
 ```bash
 # 按标题或进程名枚举桌面窗口（如微信、企微、飞书、Chrome、Edge）
-curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:9100/api/v1/windows?title_contains=Chrome&visible_only=true"
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/windows?title_contains=Chrome&visible_only=true"
 
 # 截取全屏或指定区域，直接输出原始 PNG 文件
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"region":[0,0,1280,720]}' \
   -o screen.png \
-  "http://127.0.0.1:9100/api/v1/capture/region?raw=true"
+  "http://127.0.0.1:19100/api/v1/capture/region?raw=true"
 ```
 
 ### 4. 模板找图、像素找色与系统文字识别（命中可自动发通知）
@@ -232,17 +236,17 @@ curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # 在当前屏幕画面中查找按钮/图标模板，返回可点击中心坐标
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"template_path":"/path/to/button.png","threshold":0.88,"notify_on_match":true,"alert_label":"目标弹窗出现"}' \
-  http://127.0.0.1:9100/api/v1/vision/find-image
+  http://127.0.0.1:19100/api/v1/vision/find-image
 
 # 监测画面红点/状态灯颜色
 curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"rgb":[245,30,30],"tolerance":12,"min_pixels":20,"notify_on_match":true,"alert_label":"新消息红点"}' \
-  http://127.0.0.1:9100/api/v1/vision/find-color
+  http://127.0.0.1:19100/api/v1/vision/find-color
 
 # 调用系统自带文字识别，检测到关键词时自动推送告警
 curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"source":{"kind":"region"},"contains_text":"异常","notify_on_match":true,"alert_label":"界面异常提示"}' \
-  http://127.0.0.1:9100/api/v1/vision/ocr
+  http://127.0.0.1:19100/api/v1/vision/ocr
 ```
 
 ### 5. 多渠道消息与告警通知（Bark / 企微群 / 飞书群 / Webhook）
@@ -251,12 +255,12 @@ curl -m 20 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # 新增通知渠道（kind 支持：bark / wecom / feishu / webhook）
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"name":"运维告警群","kind":"feishu","url":"https://open.feishu.cn/open-apis/bot/v2/hook/xxx","secret":"your-sign-secret","subscribe_events":["vision.matched","vision.ocr_matched","schedule.failed"],"cooldown_seconds":30}' \
-  http://127.0.0.1:9100/api/v1/notify/channels
+  http://127.0.0.1:19100/api/v1/notify/channels
 
 # 主动发送一条正常业务通知到所有已启用渠道
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"title":"巡检播报","content":"主机与桌面服务运行正常","level":"info"}' \
-  http://127.0.0.1:9100/api/v1/notify/send
+  http://127.0.0.1:19100/api/v1/notify/send
 ```
 
 ### 6. 快速文件检索与定时任务排程
@@ -265,16 +269,16 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 # 为指定目录建立文件索引并快速检索
 curl -m 30 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"roots":["/Users/me/projects"]}' \
-  http://127.0.0.1:9100/api/v1/index/rebuild
+  http://127.0.0.1:19100/api/v1/index/rebuild
 
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"query":"config","ext":"json","limit":10}' \
-  http://127.0.0.1:9100/api/v1/index/search
+  http://127.0.0.1:19100/api/v1/index/search
 
 # 创建每 5 分钟巡检一次的定时任务
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"name":"定时硬件巡检","trigger":{"kind":"interval","seconds":300},"steps":[{"method":"hardware.snapshot","params":{}}]}' \
-  http://127.0.0.1:9100/api/v1/schedules
+  http://127.0.0.1:19100/api/v1/schedules
 ```
 
 ---
@@ -286,7 +290,7 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 ```python
 from our_skydive_client import OurSkydiveClient
 
-cli = OurSkydiveClient("http://127.0.0.1:9100", token="your-secret")
+cli = OurSkydiveClient("http://127.0.0.1:19100", token="your-secret")
 
 # 1. 系统、硬件与网络探测
 print(cli.hardware_snapshot())
@@ -320,7 +324,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 提供 **25 个高内聚 MCP 工具**，支持两种模式：
 
-- **HTTP 模式（推荐）**：`http://127.0.0.1:9100/mcp`，请求头 `Authorization: Bearer your-secret`
+- **HTTP 模式（推荐）**：`http://127.0.0.1:19100/mcp`，请求头 `Authorization: Bearer your-secret`
 - **Stdio 模式**：
   ```json
   {
@@ -335,7 +339,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ### WebSocket 双向调用
 
-连接 `ws://127.0.0.1:9100/ws`（请求头 `Authorization: Bearer your-secret` 或 `?token=your-secret`）：
+连接 `ws://127.0.0.1:19100/ws`（请求头 `Authorization: Bearer your-secret` 或 `?token=your-secret`）：
 
 ```json
 {"type": "call", "id": "req-1", "method": "hardware.snapshot", "params": {}, "idempotency_key": "uuid-001"}

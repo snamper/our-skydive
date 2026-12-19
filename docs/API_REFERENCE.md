@@ -90,6 +90,7 @@
 - `GET/POST /api/v1/schedules` / `GET/PUT/DELETE /api/v1/schedules/{id}` / `POST /{id}/pause|resume|trigger` / `GET /{id}/runs` — 定时任务与执行历史
 - `GET /api/v1/auth/status` (`auth.status`) / `POST /api/v1/auth/grant-once` (`auth.grant_once`) / `POST /api/v1/auth/revoke` (`auth.revoke`) — 一次性授权管理
 - `GET /api/v1/guard` (`guard.status`) / `POST /api/v1/guard/pause` (`guard.pause`) / `GET /api/v1/events/recent` (`events.recent`) — 安全护栏与事件审计
+- `POST /api/v1/service/shutdown` (`service.shutdown`) — 远程优雅停服（配合系统托盘与 `our-skydive-daemon stop`）
 
 ---
 

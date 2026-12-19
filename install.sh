@@ -120,8 +120,10 @@ main() {
   echo "   二进制路径: ${INSTALL_DIR}/our-skydive-daemon"
   echo "   SDK 与文档: ${share_dir}"
   echo ""
-  echo "快速启动示例:"
-  echo "   ${INSTALL_DIR}/our-skydive-daemon --host 127.0.0.1 --port 9100 --grpc-port 9101 --token change-me-secret --command-mode readonly"
+  echo "快速启动示例（默认高位端口 19100/19101，冲突自动切端口；macOS 自动显示顶部状态栏图标）:"
+  echo "   ${INSTALL_DIR}/our-skydive-daemon --host 127.0.0.1 --port 19100 --grpc-port 19101 --token change-me-secret --command-mode readonly"
+  echo "优雅停止服务:"
+  echo "   ${INSTALL_DIR}/our-skydive-daemon stop --token change-me-secret"
 }
 
 main "$@"

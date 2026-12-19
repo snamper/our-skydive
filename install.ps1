@@ -18,9 +18,19 @@ if ($Version -eq "latest") {
     $Tag = $Release.tag_name
 } else {
     $Tag = $Version
+    $Release = $null
 }
 
 $AssetName = "our-skydive-$Tag-$Edition-$Target.zip"
+# 若 Windows ARM64 机器对应版本暂未提供独立 arm64 包，自动无缝回退至 windows-x64（Windows 11 ARM64 原生兼容运行）
+if ($Target -eq "windows-arm64" -and $Release -and $Release.assets) {
+    $HasArm64 = $Release.assets | Where-Object { $_.name -eq $AssetName }
+    if (-not $HasArm64) {
+        Write-Host "[Our-Skydive] 当前版本未单独附带 windows-arm64，自动切换至兼容的 windows-x64 发行包" -ForegroundColor Yellow
+        $Target = "windows-x64"
+        $AssetName = "our-skydive-$Tag-$Edition-$Target.zip"
+    }
+}
 $BaseUrl = "https://github.com/$Repo/releases/download/$Tag"
 $TmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("our-skydive-" + [System.Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $TmpDir -Force | Out-Null
@@ -64,11 +74,14 @@ try {
     Write-Host "✅ Our-Skydive $Tag ($Edition/$Target) 安装完成！" -ForegroundColor Green
     Write-Host "   安装目录: $InstallDir"
     Write-Host ""
-    Write-Host "快速启动示例:"
-    Write-Host "   `"$BinPath`" --host 127.0.0.1 --port 9100 --grpc-port 9101 --token change-me-secret --command-mode readonly"
+    Write-Host "快速启动示例（默认高位端口 19100/19101，零黑窗带右下角托盘图标，冲突自动切端口）:"
+    Write-Host "   `"$BinPath`" --host 127.0.0.1 --port 19100 --grpc-port 19101 --token change-me-secret --command-mode readonly"
+    Write-Host ""
+    Write-Host "优雅停止服务:"
+    Write-Host "   `"$BinPath`" stop --token change-me-secret"
     Write-Host ""
     Write-Host "如需配置开机自启（管理员终端执行一次）:"
-    Write-Host "   `"$BinPath`" install-task --host 0.0.0.0 --port 9100 --grpc-port 9101 --token change-me-secret"
+    Write-Host "   `"$BinPath`" install-service --host 0.0.0.0 --port 19100 --grpc-port 19101 --token change-me-secret"
 } finally {
     Remove-Item -Path $TmpDir -Recurse -Force -ErrorAction SilentlyContinue
 }
