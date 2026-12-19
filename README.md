@@ -9,9 +9,10 @@
 [![Release](https://img.shields.io/github/v/release/snamper/our-skydive?style=flat-square&color=007ec6)](https://github.com/snamper/our-skydive/releases)
 [![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2ea44f?style=flat-square)](https://github.com/snamper/our-skydive/releases)
 [![Protocols](https://img.shields.io/badge/protocols-HTTP%20%7C%20WS%20%7C%20gRPC%20%7C%20MCP-6f42c1?style=flat-square)](#接入方式)
+[![QQ Group](https://img.shields.io/badge/QQ%E6%B2%9F%E9%80%9A%E7%BE%A4-1138470143-12b7f5?style=flat-square)](#沟通交流群)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[功能总览](#核心功能模块) · [版本下载](#下载与选型) · [快速启动](#快速开始) · [接入示例](#接入方式) · [接口手册](docs/API_REFERENCE.md)
+[功能总览](#核心功能模块) · [版本下载](#下载与选型) · [快速启动](#快速开始) · [接入示例](#接入方式) · [接口手册](docs/API_REFERENCE.md) · [沟通群](#沟通交流群)
 
 </div>
 
@@ -185,3 +186,15 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 - 请务必通过 `--token` 设置高强度访问密钥；如需对外网或局域网开放端口，请配合防火墙与内网隧道使用。
 - 默认命令模式为 `readonly`（只读安全模式），按需切换至 `scoped` 或 `full`。
 - 本工具仅限用于本人合法授权设备上的运维、测试与自动化任务。
+
+---
+
+## 沟通交流群
+
+使用咨询、版本更新动态、功能建议与问题反馈，欢迎加入 **QQ 沟通群（AI技术分享）**：
+
+- **QQ 群号**：`1138470143`
+
+<div align="center">
+  <img src="assets/qq-group.jpg" alt="QQ沟通群二维码 1138470143" width="260" />
+</div>
