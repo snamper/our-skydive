@@ -41,6 +41,7 @@
 - **截屏、视觉与实时流**：`capture.window`、`capture.region`、`vision.find_image`、`vision.find_color`、`vision.watchlist.*`、`vision.match_watchlist`、`vision.ocr`、`vision.diff_monitor`，以及实时流端点 `/api/v1/stream/mjpeg`、`/api/v1/events/sse`、`/api/v1/uia/watch/sse`
 - **多渠道通知与系统弹窗实时监听**：`notify.channels.*`、`notify.test`、`notify.send`（支持 Bark / 企业微信群 / 飞书群 / 通用 Webhook）、`system.notifications.list`、`system.notifications.watch`、`system.notifications.watch_status`（实时监听系统通知与右上角/右下角弹窗提醒，自动推送至 WebSocket/SSE/Webhook/通知渠道）
 - **命令、应用、句柄诊断与服务看门狗**：`command.exec`、`helper.*`、`app.launch`、`app.installed_list`、`process.kill`、`process.diagnostics`、`watchdog.check`、`service.list`、`service.action`
+- **非调试浏览器深度桥接与 UIA 唤醒**：`browser.bridge.*`（`status`/`tabs`/`extract` 完整源码与表格/`media` 真实视频流/`action` 无抢焦点 RPA 与遮罩屏蔽/`rules.*` 四档持久化拦截规则/`watch` 局部 DOM 监听/`export` 一键导出 MV3 扩展）、`uia.wake`（自动唤醒 Chrome/Electron/微信 `WeChatAppEx` 懒加载 UIA 树）
 - **儿童浏览器/视频监管、弹窗、锁屏、开机自启与防关闭**：`browser.activity`、`browser.bookmarks`、`browser.control`（含单次授权受控 `open_url`）、`browser.watch`、`system.popup`、`system.autostart.status/set`、`power.lock`、`guardian.protect.status`、`guardian.protect.set`
 - **文件、检索与防休眠**：`file.list`、`file.tail`、`file.hash`、`file.write_atomic`、`index.rebuild`、`index.status`、`index.search`、`power.session`、`power.wakelock`
 - **定时排程、访问 Key 与护栏**：`schedule.*`、`auth.status`、`auth.grant_once`、`auth.key.status`、`auth.key.set`、`guard.status`、`guard.pause`、`events.recent`

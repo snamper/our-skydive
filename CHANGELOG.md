@@ -4,6 +4,21 @@
 
 ---
 
+## [v0.6.2] - 2026-12-20
+
+### 新增 / Added
+- **非调试模式轻量浏览器深度桥接（Browser Bridge, Manifest V3）**：
+  - 零调试端口、无自动化提示黄条、`navigator.webdriver === false`，平时 0 侵入，仅按需对指定标签页执行隔离沙箱采集与操作；
+  - 新增完整 `/api/v1/browser/bridge/*` 接口族与 `/ws/browser-bridge` 本机安全通道：多标签页枚举（`tabs`）、完整 HTML 源码/正文/DOM/表格/链接/表单/音视频提取（`extract`，支持后台标签页静默读取）、只读旁路真实视频流采集（`media`，支持 `.m3u8`/`.mpd`/`.mp4`/`.flv`）、后台无抢焦点页面 RPA（`action`：按选择器点击/填表/下拉/滚动/等待/标签管控/全屏遮罩/局部隐藏）、按需局部 DOM 变动实时推送（`watch`）；
+  - 新增**四档持久化屏蔽与拦截展示规则**（`GET/POST/DELETE /api/v1/browser/bridge/rules`）：网络层硬拦截（`url_block`）、自定义专注提醒页重定向（`url_redirect`）、页面全屏遮罩拦截+自动暂停静音视频（`page_overlay`）、页面局部精准隐藏推荐流/评论区（`hide_elements`）及关键词动态过滤（`keyword_filter`）；
+  - 新增一键导出轻量 MV3 扩展包命令 `our-skydive-daemon export-extension [--out <DIR>]` 与接口 `POST /api/v1/browser/bridge/export`（自动预填当前本机监听端口与访问 Key），并同步新增 MCP 工具 `browser_bridge`（31 个工具）。
+- **UIA 自动唤醒无障碍辅助模式（Windows / macOS）**：
+  - `POST /api/v1/uia/tree` 默认启用 `auto_wake_a11y: true`，自动唤醒 Chrome / Edge / Electron（飞书、钉钉、VS Code、QQNT）及微信内置浏览器/视频号（`WeChatAppEx`）、抖音/快手/B站/小红书等内嵌浏览器客户端懒加载的无障碍控件树，彻底解决首次扫描树节点为空的问题；
+  - 新增独立唤醒接口 `POST /api/v1/uia/wake`（内置 50+ 常见浏览器、IM、短视频/影视、游戏平台与网课客户端默认定向唤醒清单，并支持 Windows 可选系统级辅助标志开关）。
+- **全景内嵌浏览器与内容消费客户端识别增强**：原生浏览器监管大幅扩充至 50+ 常见浏览器与内嵌浏览器桌面端（覆盖微信视频号 `WeChatAppEx`、抖音、快手、B站、小红书、腾讯视频、爱奇艺、优酷、芒果TV、斗鱼、虎牙、Steam/WeGame/Roblox/Minecraft 等游戏端，以及 ClassIn/腾讯会议/学而思/作业帮/猿辅导/超星学习通等网课端）与 35+ 视频流 CDN 域名，支持按进程兜底精准分类与只管子窗口不伤正常聊天。
+
+---
+
 ## [v0.6.1] - 2026-12-20
 
 ### 新增 / Added

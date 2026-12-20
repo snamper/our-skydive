@@ -90,7 +90,8 @@
 - `GET /api/v1/display/modes` (`display.modes`) / `POST /api/v1/display/resolution` (`display.set_resolution`) — 分辨率查询与安全调整
 - `POST /api/v1/display/map-point` (`display.map_point`) — 跨分辨率 / 前端网页比例 / 相对窗口 双向坐标自动换算
 
-### 实时画面流与 SSE 实时监控
+### 实时画面流与 SSE 实时监控 & UIA 辅助模式唤醒
+- `POST /api/v1/uia/wake` (`uia.wake`) — 自动唤醒目标窗口或系统级无障碍辅助模式（支持 `hwnd` / `pid` / `process_contains` / `title_contains` 及 Windows 可选 `enable_system_screen_reader`，解决 Chrome/Edge/Electron/微信 `WeChatAppEx` 默认懒加载 UIA 树为空问题）
 - `GET /api/v1/stream/mjpeg` — 轻量实时画面流（支持 `?fps=4&quality=70&scale=0.5&region=...&hwnd=...&pid=...`，网页 `<img src="...">` 直接播放）
 - `GET /api/v1/events/sse` — 标准 SSE 全局事件实时推送（支持 `last_seq` / `Last-Event-ID` 断线无损续传）
 - `GET /api/v1/uia/watch/sse` — 单软件 UIA 控件树增量 Diff 实时监控 SSE（仅变动时推送新增/消失/变化控件）
@@ -127,8 +128,19 @@
 - `GET /api/v1/guard` (`guard.status`) / `POST /api/v1/guard/pause` (`guard.pause`) / `GET /api/v1/events/recent` (`events.recent`) — 安全护栏与事件审计
 - `POST /api/v1/service/shutdown` (`service.shutdown`) — 远程优雅停服（配合系统托盘与 `our-skydive-daemon stop`）
 
+### 非调试模式轻量浏览器深度桥接（Browser Bridge, Manifest V3）
+- `GET /ws/browser-bridge` — 轻量 MV3 扩展本机安全 WebSocket 通道（非调试模式、零黄条、支持 Token 鉴权）
+- `GET /api/v1/browser/bridge/status` (`browser.bridge.status`) — 查询在线浏览器实例、生效屏蔽规则数、已捕媒体流与监听数
+- `GET /api/v1/browser/bridge/tabs` (`browser.bridge.tabs`) — 枚举在线浏览器全部标签页
+- `POST /api/v1/browser/bridge/extract` (`browser.bridge.extract`) — 按需提取完整渲染后 HTML 源码、正文、DOM、表格、链接、表单或音视频元素（支持后台标签页静默读取）
+- `GET /api/v1/browser/bridge/media` (`browser.bridge.media`) — 查询只读旁路捕获的真实 `.m3u8`/`.mpd`/`.mp4`/`.flv` 媒体流地址（可选 `include_live_dom=true`）
+- `POST /api/v1/browser/bridge/action` (`browser.bridge.action`) — 无抢焦点页面远控 RPA（`click`/`fill`/`select`/`scroll`/`wait_for`/`open_tab`/`close_tab`/`navigate`/`mute_tab`/`pause_media`/`overlay_show`/`overlay_hide`/`hide_elements`/`clear_hidden`）
+- `GET/POST /api/v1/browser/bridge/rules` (`browser.bridge.rules.list` / `upsert`) / `DELETE /api/v1/browser/bridge/rules/{id}` (`delete`) — 四档持久化屏蔽与拦截展示规则（`url_block` / `url_redirect` / `page_overlay` / `hide_elements` / `keyword_filter`）
+- `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻）
+- `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
+
 ---
 
-## 3. MCP 工具列表（30 个）
+## 3. MCP 工具列表（31 个）
 
-`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`virtual_desktop_control`、`system_notifications`、`network_monitor_firewall`、`browser_video_guard`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。
+`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`virtual_desktop_control`、`system_notifications`、`network_monitor_firewall`、`browser_video_guard`、`browser_bridge`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。
