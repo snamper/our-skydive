@@ -61,10 +61,24 @@
 - `POST /api/v1/network/tcp-ping` (`network.tcp_ping`) — TCP 端口连通性探测
 - `GET /api/v1/network/ports` (`network.ports`) — 本机监听端口与对应进程
 - `GET /api/v1/network/proxy` (`network.proxy`) — 系统代理状态
+- `GET /api/v1/network/connections` (`network.connections`) — **纯旁路进程级活跃外连溯源**（精确到 `PID`、`exe_path`、`cmdline`、父进程、`remote_domains` DNS 反关联域名、`external_only` 公网筛选与异常风险标记）
+- `GET /api/v1/network/traffic` (`network.traffic`) — 各网卡实时上下行网速（KB/s）
+- `GET/POST /api/v1/network/watch` (`network.watch_status` / `network.watch`) — 纯旁路网络异常实时监听（新公网外连、可疑目录外连、敏感域名、新增监听端口、代理与 DNS 篡改、高带宽告警 → 推 WS/SSE/Bark/企微/飞书/Webhook）
+- `GET/POST /api/v1/network/firewall` (`network.firewall`) — 系统原生防火墙托管（统一 `OurSkydive_` 前缀隔离管理，支持 `list`/`block_program`/`block_ip`/`block_port`/`allow_port`/`remove`，内置防自断护栏）
 
-### 窗口、界面控件、输入、剪贴板与截屏
+### 合规儿童浏览器/视频监管、桌面弹窗、锁屏与免关闭守护
+- `GET /api/v1/browser/activity` (`browser.activity`) — 当前活跃浏览器（含正规 UIA/AppleScript 地址栏完整页面 URL、视频平台分类）、旁路视频流带宽识别与自记录观看时长统计（默认不碰浏览器磁盘隐私目录；传 `?include_local_history=true` 可按需只读查看本地历史）
+- `GET /api/v1/browser/bookmarks` (`browser.bookmarks`) — 只读查询主流浏览器明文 JSON 收藏夹
+- `POST /api/v1/browser/control` (`browser.control`) — 极简可控操作（`pause_media` 不抢焦点暂停视频、`close_tab` 仅关违规标签页、`navigate` 跳回学习页、`minimize`、`focus`、`lock_screen`）
+- `GET/POST /api/v1/browser/watch` (`browser.watch_status` / `browser.watch`) — 儿童上网与视频观看实时守护（禁用关键词/分类/每日视频分钟上限/禁用时段，命中自动通知家长并可选弹窗/暂停/关页/最小化/锁屏）
+- `POST /api/v1/system/popup` (`system.popup`) — 在本机屏幕弹出置顶提醒弹窗（自动超时关闭不阻塞）
+- `POST /api/v1/power/lock` (`power.lock`) — 一键系统安全锁屏（支持可选弹窗提醒后延迟锁屏）
+- `GET/POST /api/v1/guardian/protect` (`guardian.protect.status` / `guardian.protect.set`) — 免关闭守护保护（禁用托盘右键退出，停服与解除保护需校验家长 PIN）
+
+### 窗口、虚拟桌面、界面控件、输入、剪贴板与截屏
 - `GET /api/v1/windows` (`windows.list`) — 窗口枚举
-- `POST /api/v1/windows/action` (`window.action`) — 窗口控制（显示、置前、缩放、移动等）
+- `POST /api/v1/windows/action` (`window.action`) — **统一窗口控制接口**（支持免查 `hwnd` 直接传 `process_contains`/`title_contains`/`pid`/`hwnd` 或精确 `target`，通过 `action` 参数控制：`focus`/`bring_to_front` 激活靠前、`maximize` 最大化、`minimize` 最小化、`restore` 还原、`topmost`/`untopmost` 置顶与取消置顶、`center` 居中、`snap_left`/`snap_right` 左右分屏、`move_resize` 移动缩放、`show`/`hide`/`flash`/`close`）
+- `GET /api/v1/desktops` (`desktop.virtual_info`) / `POST /api/v1/desktops/action` (`desktop.virtual_action`) — **统一虚拟桌面控制接口**（`info` 查询桌面数量与当前序号、`open_view` 打开虚拟桌面视图、`create` 新建虚拟桌面、`switch_next`/`switch_prev`/`switch_to` 切换桌面、`close_current` 安全关闭当前桌面、`show_desktop` 显示桌面、`window_desktop` 查询窗口所在虚拟桌面）
 - `POST /api/v1/uia/tree` (`uia.tree`) / `/find` (`uia.find`) / `/wait` (`uia.wait`) / `/act` (`uia.act`) — 界面控件读取、查找、等待与交互
 - `POST /api/v1/input/dispatch` (`input.dispatch`) — 键鼠动作派发（支持 `coord_space` 跨分辨率/归一化/窗口相对坐标自动换算）
 - `GET /api/v1/clipboard` (`clipboard.read`) / `POST /api/v1/clipboard` (`clipboard.write`) — 剪贴板读写
@@ -88,7 +102,9 @@
 - `POST /api/v1/vision/ocr` (`vision.ocr`) — 自动调用当前操作系统自带文字识别返回文本与坐标，支持关键词命中自动通知
 - `POST /api/v1/vision/diff-monitor` (`vision.diff_monitor`) — 前后页面/区域画面变动差异监控（输出变动百分比、变动外接框与连续静止次数，变动或卡死静止均可自动通知）
 
-### 多渠道消息与告警通知
+### 多渠道消息与告警通知 & 系统通知实时监听推送
+- `GET /api/v1/system/notifications` (`system.notifications.list`) — 只读查询系统通知记录及屏幕右上角/右下角活跃弹窗提醒
+- `GET/POST /api/v1/system/notifications/watch` (`system.notifications.watch_status` / `system.notifications.watch`) — 开启/配置/停止系统通知与角落弹窗后台实时监听（支持按应用与关键词过滤，新通知自动实时推送至 **WebSocket `/api/v1/ws`、SSE `/api/v1/events/sse`、gRPC 流、Bark/企微/飞书及指定 Webhook URL**）
 - `GET/POST /api/v1/notify/channels` (`notify.channels.list` / `notify.channels.create`) — 管理通知渠道（支持 `bark`、`wecom`、`feishu`、`webhook`）
 - `DELETE /api/v1/notify/channels/{id}` (`notify.channels.delete`) — 删除通知渠道
 - `POST /api/v1/notify/channels/{id}/toggle` (`notify.channels.toggle`) — 启停通知渠道
@@ -112,6 +128,6 @@
 
 ---
 
-## 3. MCP 工具列表（26 个）
+## 3. MCP 工具列表（30 个）
 
-`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。
+`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`virtual_desktop_control`、`system_notifications`、`network_monitor_firewall`、`browser_video_guard`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。

@@ -35,12 +35,13 @@
 
 ### 3. 核心能力速查
 - **系统、内存回收与磁盘**：`status`、`system.info`、`system.displays`、`system.processes`、`hardware.snapshot`、`hardware.gpus`、`hardware.memory_trim`、`hardware.memory_reclaim`、`monitor.health_check`、`disk.analyze`、`disk.cleanup`
-- **网络与 DNS 优选**：`network.interfaces`、`dns.resolve`、`dns.benchmark`、`dns.set`、`dns.flush`、`network.tcp_ping`、`network.ports`、`network.proxy`
-- **窗口、界面与坐标换算**：`windows.list`、`window.action`、`uia.tree`、`uia.find`、`uia.wait`、`uia.act`、`display.recover`、`display.prevent_sleep`、`display.modes`、`display.set_resolution`、`display.map_point`
+- **网络、DNS 优选、旁路外连溯源与防火墙**：`network.interfaces`、`dns.resolve`、`dns.benchmark`、`dns.set`、`dns.flush`、`network.tcp_ping`、`network.ports`、`network.proxy`、`network.connections`、`network.traffic`、`network.watch`、`network.firewall`
+- **窗口、虚拟桌面、界面与坐标换算**：`windows.list`、`window.action`（免查 `hwnd` 直接传 `process_contains`/`title_contains` 控制 `focus`/`maximize`/`minimize`/`restore`/`topmost`/`untopmost`/`center`/`snap_left`/`snap_right`/`flash`/`close`）、`desktop.virtual_info`、`desktop.virtual_action`（`info`/`open_view`/`create`/`switch_next`/`switch_prev`/`switch_to`/`close_current`/`show_desktop`/`window_desktop`）、`uia.tree`、`uia.find`、`uia.wait`、`uia.act`、`display.recover`、`display.prevent_sleep`、`display.modes`、`display.set_resolution`、`display.map_point`
 - **输入与剪贴板**：`input.dispatch`（支持 `coord_space` 跨分辨率/归一化/窗口相对坐标自动换算）、`clipboard.read`、`clipboard.write`
 - **截屏、视觉与实时流**：`capture.window`、`capture.region`、`vision.find_image`、`vision.find_color`、`vision.watchlist.*`、`vision.match_watchlist`、`vision.ocr`、`vision.diff_monitor`，以及实时流端点 `/api/v1/stream/mjpeg`、`/api/v1/events/sse`、`/api/v1/uia/watch/sse`
-- **多渠道通知**：`notify.channels.*`、`notify.test`、`notify.send`（支持 Bark / 企业微信群 / 飞书群 / 通用 Webhook）
+- **多渠道通知与系统弹窗实时监听**：`notify.channels.*`、`notify.test`、`notify.send`（支持 Bark / 企业微信群 / 飞书群 / 通用 Webhook）、`system.notifications.list`、`system.notifications.watch`、`system.notifications.watch_status`（实时监听系统通知与右上角/右下角弹窗提醒，自动推送至 WebSocket/SSE/Webhook/通知渠道）
 - **命令、应用、句柄诊断与服务看门狗**：`command.exec`、`helper.*`、`app.launch`、`app.installed_list`、`process.kill`、`process.diagnostics`、`watchdog.check`、`service.list`、`service.action`
+- **儿童浏览器/视频监管、弹窗、锁屏与防关闭**：`browser.activity`、`browser.bookmarks`、`browser.control`、`browser.watch`、`system.popup`、`power.lock`、`guardian.protect.status`、`guardian.protect.set`
 - **文件、检索与防休眠**：`file.list`、`file.tail`、`file.hash`、`file.write_atomic`、`index.rebuild`、`index.status`、`index.search`、`power.session`、`power.wakelock`
 - **定时排程、访问 Key 与护栏**：`schedule.*`、`auth.status`、`auth.grant_once`、`auth.key.status`、`auth.key.set`、`guard.status`、`guard.pause`、`events.recent`
 ```

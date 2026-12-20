@@ -35,12 +35,13 @@ Follow these rules strictly when performing desktop automation, operations diagn
 
 ### 3. Capability Quick Reference
 - **System, Memory Reclaim & Disk**: `status`, `system.info`, `system.displays`, `system.processes`, `hardware.snapshot`, `hardware.gpus`, `hardware.memory_trim`, `hardware.memory_reclaim`, `monitor.health_check`, `disk.analyze`, `disk.cleanup`
-- **Network & DNS**: `network.interfaces`, `dns.resolve`, `dns.benchmark`, `dns.set`, `dns.flush`, `network.tcp_ping`, `network.ports`, `network.proxy`
-- **Windows, UI & Display Mapping**: `windows.list`, `window.action`, `uia.tree`, `uia.find`, `uia.wait`, `uia.act`, `display.recover`, `display.prevent_sleep`, `display.modes`, `display.set_resolution`, `display.map_point`
+- **Network, Passive Attribution & Firewall**: `network.interfaces`, `dns.resolve`, `dns.benchmark`, `dns.set`, `dns.flush`, `network.tcp_ping`, `network.ports`, `network.proxy`, `network.connections`, `network.traffic`, `network.watch`, `network.firewall`
+- **Windows, Virtual Desktops, UI & Display Mapping**: `windows.list`, `window.action` (direct `process_contains`/`title_contains` control: `focus`/`maximize`/`minimize`/`restore`/`topmost`/`untopmost`/`center`/`snap_left`/`snap_right`/`flash`/`close`), `desktop.virtual_info`, `desktop.virtual_action` (`info`/`open_view`/`create`/`switch_next`/`switch_prev`/`switch_to`/`close_current`/`show_desktop`/`window_desktop`), `uia.tree`, `uia.find`, `uia.wait`, `uia.act`, `display.recover`, `display.prevent_sleep`, `display.modes`, `display.set_resolution`, `display.map_point`
 - **Input & Clipboard**: `input.dispatch` (with automatic `coord_space` mapping across screen resolutions and window rects), `clipboard.read`, `clipboard.write`
 - **Capture, Vision & Live Streams**: `capture.window`, `capture.region`, `vision.find_image`, `vision.find_color`, `vision.watchlist.*`, `vision.match_watchlist`, `vision.ocr`, `vision.diff_monitor`, plus live stream endpoints `/api/v1/stream/mjpeg`, `/api/v1/events/sse`, `/api/v1/uia/watch/sse`
-- **Notifications**: `notify.channels.*`, `notify.test`, `notify.send` (Bark / WeCom / Feishu / Webhook)
+- **Notifications & Live OS Notification Watch**: `notify.channels.*`, `notify.test`, `notify.send` (Bark / WeCom / Feishu / Webhook), `system.notifications.list`, `system.notifications.watch`, `system.notifications.watch_status` (real-time OS toast & corner popup listener pushing to WebSocket/SSE/Webhook/channels)
 - **Commands, Apps, Leak Diagnostics & Service Watchdog**: `command.exec`, `helper.*`, `app.launch`, `app.installed_list`, `process.kill`, `process.diagnostics`, `watchdog.check`, `service.list`, `service.action`
+- **Browser/Video Guard, Popup, Lock & Anti-Close**: `browser.activity`, `browser.bookmarks`, `browser.control`, `browser.watch`, `system.popup`, `power.lock`, `guardian.protect.status`, `guardian.protect.set`
 - **Files, Search & Power**: `file.list`, `file.tail`, `file.hash`, `file.write_atomic`, `index.rebuild`, `index.status`, `index.search`, `power.session`, `power.wakelock`
 - **Schedules, Access Key & Guard**: `schedule.*`, `auth.status`, `auth.grant_once`, `auth.key.status`, `auth.key.set`, `guard.status`, `guard.pause`, `events.recent`
 ```
