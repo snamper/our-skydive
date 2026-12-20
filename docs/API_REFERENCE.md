@@ -69,9 +69,10 @@
 ### 合规儿童浏览器/视频监管、桌面弹窗、锁屏与免关闭守护
 - `GET /api/v1/browser/activity` (`browser.activity`) — 当前活跃浏览器（含正规 UIA/AppleScript 地址栏完整页面 URL、视频平台分类）、旁路视频流带宽识别与自记录观看时长统计（默认不碰浏览器磁盘隐私目录；传 `?include_local_history=true` 可按需只读查看本地历史）
 - `GET /api/v1/browser/bookmarks` (`browser.bookmarks`) — 只读查询主流浏览器明文 JSON 收藏夹
-- `POST /api/v1/browser/control` (`browser.control`) — 极简可控操作（`pause_media` 不抢焦点暂停视频、`close_tab` 仅关违规标签页、`navigate` 跳回学习页、`minimize`、`focus`、`lock_screen`）
+- `POST /api/v1/browser/control` (`browser.control`) — 极简可控操作（`open_url` 受控直开 `http/https` 网址，需先一次性授权 `browser_open_url`；`pause_media` 不抢焦点暂停视频、`close_tab` 仅关违规标签页、`navigate` 跳回学习页、`minimize`、`focus`、`lock_screen`）
 - `GET/POST /api/v1/browser/watch` (`browser.watch_status` / `browser.watch`) — 儿童上网与视频观看实时守护（禁用关键词/分类/每日视频分钟上限/禁用时段，命中自动通知家长并可选弹窗/暂停/关页/最小化/锁屏）
 - `POST /api/v1/system/popup` (`system.popup`) — 在本机屏幕弹出置顶提醒弹窗（自动超时关闭不阻塞）
+- `GET/POST /api/v1/system/autostart` (`system.autostart.status` / `system.autostart.set`) — 一键查询、安装或卸载系统原生开机自启（Windows 计划任务 / macOS LaunchAgent / Linux systemd，支持异常退出自动拉起与自启参数透传）
 - `POST /api/v1/power/lock` (`power.lock`) — 一键系统安全锁屏（支持可选弹窗提醒后延迟锁屏）
 - `GET/POST /api/v1/guardian/protect` (`guardian.protect.status` / `guardian.protect.set`) — 免关闭守护保护（禁用托盘右键退出，停服与解除保护需校验家长 PIN）
 

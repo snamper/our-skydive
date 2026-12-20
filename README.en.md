@@ -14,7 +14,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 [![QQ Group](https://img.shields.io/badge/QQ%20Group-1138470143-12b7f5?style=flat-square)](#community)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[Why Our-Skydive](#why-our-skydive) · [Use Cases](#use-cases) · [Features](#core-modules) · [Downloads](#downloads) · [curl Examples](#curl-examples) · [AI Prompt](docs/AI_PROMPT.en.md) · [Community](#community)
+[Why Our-Skydive](#why-our-skydive) · [Use Cases](#use-cases) · [Features](#core-modules) · [Downloads](#downloads) · [curl Examples](#curl-examples) · [AI Prompt](docs/AI_PROMPT.en.md) · [Changelog](CHANGELOG.md) · [Community](#community)
 
 <br />
 
@@ -93,7 +93,7 @@ Plug directly into existing monitoring dashboards, ticketing systems, bastion ho
 | **Capture, Vision, Page Diff & OCR** | Window/region background capture, template image matching, color detection, custom watchlists, **before/after page diff & freeze detection**, and native OS OCR |
 | **Notifications & OS Toast Listener** | Send proactive messages, periodic healthy check-ins, or alerts to **Bark, WeCom, Feishu, and Webhooks**; **watch OS notifications & corner popup reminders in real time** and push instantly via **WebSocket / SSE / Webhook / channels** |
 | **Processes, Apps, Services & Watchdog** | Process listing & safe kill, **installed app discovery**, app launch, **OS service listing & controlled start/stop/restart**, tiered command execution, **handle/GDI/hung-window leak diagnostics**, and **process/port watchdog** |
-| **Browser/Video Guard, Popup, Lock & Anti-Close** | **AV-friendly browser & video-watching guard** (active video page URL, platform classification, bookmarks, daily duration tracking), non-disruptive pause media / close tab / desktop popup alerts / lock screen, and **anti-close guardian protection (disabled tray quit + PIN-protected shutdown)** |
+| **Browser/Video Guard, Autostart & Anti-Close** | **AV-friendly browser & video guard** (active page URL, platform classification, bookmarks, daily tracking), **one-time-authorized `open_url`**, non-disruptive pause media / close tab / desktop popup / lock screen, **anti-close protection (disabled tray quit + PIN)**, **one-click OS autostart**, and **sidecar launcher flags (`--ready-file` / `--parent-pid` / `--grant-scope`)** |
 | **Power & Session Control** | Inspect active desktop session state and toggle wake-lock / keep-display-on protection |
 | **File & Log Operations** | List directories, tail large logs safely, compute file checksums, and perform atomic text writes |
 | **Instant File Search** | Build local file indexes and query rapidly by keyword, extension, type, size, or modification time |
