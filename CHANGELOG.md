@@ -4,6 +4,15 @@
 
 ---
 
+## [v0.6.3] - 2026-12-20
+
+### 优化与新增 / Improved & Added
+- **高并发鉴权零 SQLite 争抢优化**：将全局持久化访问 Key 哈希加载至内存 `RwLock` 热缓存（启动加载、写操作即时刷新），`/api/v1/*` 与 WebSocket 鉴权彻底脱离 SQLite 单连接互斥锁，消除慢磁盘/虚拟化环境下的高并发鉴权阻塞风险。
+- **排程器异步 I/O 隔离**：将后台定时排程轮询 `claim_due` 移入独立阻塞线程池，避免 SQLite WAL checkpoint 影响主网络事件循环响应延迟。
+- **新增 Linux x64 静态发行包（`linux-x64` full / lite）**：采用 `musl` 静态编译，单文件零 glibc 版本依赖，全面适配 Ubuntu / Debian / CentOS / Rocky / Alpine 等主流 Linux 发行版，`install.sh` 一行命令开箱即装。
+
+---
+
 ## [v0.6.2] - 2026-12-20
 
 ### 新增 / Added
