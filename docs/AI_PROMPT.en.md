@@ -34,15 +34,15 @@ Follow these rules strictly when performing desktop automation, operations diagn
 - Confirm intent before high-impact actions such as killing processes, running mutating commands, or sending bulk messages.
 
 ### 3. Capability Quick Reference
-- **System & Hardware**: `status`, `system.info`, `system.displays`, `system.processes`, `hardware.snapshot`, `hardware.gpus`, `hardware.memory_trim`
-- **Network & DNS**: `network.interfaces`, `dns.resolve`, `dns.flush`, `network.tcp_ping`, `network.ports`, `network.proxy`
-- **Windows & UI**: `windows.list`, `window.action`, `uia.tree`, `uia.find`, `uia.wait`, `uia.act`
-- **Input & Clipboard**: `input.dispatch`, `clipboard.read`, `clipboard.write`
-- **Capture & Vision**: `capture.window`, `capture.region`, `vision.find_image`, `vision.find_color`, `vision.watchlist.*`, `vision.match_watchlist`, `vision.ocr`
+- **System, Memory Reclaim & Disk**: `status`, `system.info`, `system.displays`, `system.processes`, `hardware.snapshot`, `hardware.gpus`, `hardware.memory_trim`, `hardware.memory_reclaim`, `monitor.health_check`, `disk.analyze`, `disk.cleanup`
+- **Network & DNS**: `network.interfaces`, `dns.resolve`, `dns.benchmark`, `dns.set`, `dns.flush`, `network.tcp_ping`, `network.ports`, `network.proxy`
+- **Windows, UI & Display Mapping**: `windows.list`, `window.action`, `uia.tree`, `uia.find`, `uia.wait`, `uia.act`, `display.recover`, `display.prevent_sleep`, `display.modes`, `display.set_resolution`, `display.map_point`
+- **Input & Clipboard**: `input.dispatch` (with automatic `coord_space` mapping across screen resolutions and window rects), `clipboard.read`, `clipboard.write`
+- **Capture, Vision & Live Streams**: `capture.window`, `capture.region`, `vision.find_image`, `vision.find_color`, `vision.watchlist.*`, `vision.match_watchlist`, `vision.ocr`, `vision.diff_monitor`, plus live stream endpoints `/api/v1/stream/mjpeg`, `/api/v1/events/sse`, `/api/v1/uia/watch/sse`
 - **Notifications**: `notify.channels.*`, `notify.test`, `notify.send` (Bark / WeCom / Feishu / Webhook)
-- **Commands, Apps & Services**: `command.exec`, `helper.*`, `app.launch`, `process.kill`, `service.list`
+- **Commands, Apps, Leak Diagnostics & Service Watchdog**: `command.exec`, `helper.*`, `app.launch`, `app.installed_list`, `process.kill`, `process.diagnostics`, `watchdog.check`, `service.list`, `service.action`
 - **Files, Search & Power**: `file.list`, `file.tail`, `file.hash`, `file.write_atomic`, `index.rebuild`, `index.status`, `index.search`, `power.session`, `power.wakelock`
-- **Schedules & Guard**: `schedule.*`, `auth.status`, `auth.grant_once`, `guard.status`, `guard.pause`, `events.recent`
+- **Schedules, Access Key & Guard**: `schedule.*`, `auth.status`, `auth.grant_once`, `auth.key.status`, `auth.key.set`, `guard.status`, `guard.pause`, `events.recent`
 ```
 
 ---

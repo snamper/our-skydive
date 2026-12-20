@@ -34,15 +34,15 @@
 - 涉及结束进程、执行变更类命令、批量发送消息等高风险操作前，先确认任务意图明确，必要时先向用户二次确认。
 
 ### 3. 核心能力速查
-- **系统与硬件**：`status`、`system.info`、`system.displays`、`system.processes`、`hardware.snapshot`、`hardware.gpus`、`hardware.memory_trim`
-- **网络与 DNS**：`network.interfaces`、`dns.resolve`、`dns.flush`、`network.tcp_ping`、`network.ports`、`network.proxy`
-- **窗口与界面**：`windows.list`、`window.action`、`uia.tree`、`uia.find`、`uia.wait`、`uia.act`
-- **输入与剪贴板**：`input.dispatch`、`clipboard.read`、`clipboard.write`
-- **截屏与视觉**：`capture.window`、`capture.region`、`vision.find_image`、`vision.find_color`、`vision.watchlist.*`、`vision.match_watchlist`、`vision.ocr`
+- **系统、内存回收与磁盘**：`status`、`system.info`、`system.displays`、`system.processes`、`hardware.snapshot`、`hardware.gpus`、`hardware.memory_trim`、`hardware.memory_reclaim`、`monitor.health_check`、`disk.analyze`、`disk.cleanup`
+- **网络与 DNS 优选**：`network.interfaces`、`dns.resolve`、`dns.benchmark`、`dns.set`、`dns.flush`、`network.tcp_ping`、`network.ports`、`network.proxy`
+- **窗口、界面与坐标换算**：`windows.list`、`window.action`、`uia.tree`、`uia.find`、`uia.wait`、`uia.act`、`display.recover`、`display.prevent_sleep`、`display.modes`、`display.set_resolution`、`display.map_point`
+- **输入与剪贴板**：`input.dispatch`（支持 `coord_space` 跨分辨率/归一化/窗口相对坐标自动换算）、`clipboard.read`、`clipboard.write`
+- **截屏、视觉与实时流**：`capture.window`、`capture.region`、`vision.find_image`、`vision.find_color`、`vision.watchlist.*`、`vision.match_watchlist`、`vision.ocr`、`vision.diff_monitor`，以及实时流端点 `/api/v1/stream/mjpeg`、`/api/v1/events/sse`、`/api/v1/uia/watch/sse`
 - **多渠道通知**：`notify.channels.*`、`notify.test`、`notify.send`（支持 Bark / 企业微信群 / 飞书群 / 通用 Webhook）
-- **命令、应用与服务**：`command.exec`、`helper.*`、`app.launch`、`process.kill`、`service.list`
+- **命令、应用、句柄诊断与服务看门狗**：`command.exec`、`helper.*`、`app.launch`、`app.installed_list`、`process.kill`、`process.diagnostics`、`watchdog.check`、`service.list`、`service.action`
 - **文件、检索与防休眠**：`file.list`、`file.tail`、`file.hash`、`file.write_atomic`、`index.rebuild`、`index.status`、`index.search`、`power.session`、`power.wakelock`
-- **定时排程与护栏**：`schedule.*`、`auth.status`、`auth.grant_once`、`guard.status`、`guard.pause`、`events.recent`
+- **定时排程、访问 Key 与护栏**：`schedule.*`、`auth.status`、`auth.grant_once`、`auth.key.status`、`auth.key.set`、`guard.status`、`guard.pause`、`events.recent`
 ```
 
 ---

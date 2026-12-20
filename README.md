@@ -39,7 +39,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | 维度 | 传统交互式桌面 Agent（如 Skydive / Open-Skydive / Freefall） | Our-Skydive |
 | :--- | :--- | :--- |
 | **产品形态** | 面向单人交互的语音/界面客户端应用 | **无头服务化单文件（Headless Daemon）**，零界面干扰，如需前端可自由连接 |
-| **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / gRPC / MCP（25 工具）**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / curl 脚本均可直连 |
+| **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / SSE / MJPEG 实时流 / gRPC / MCP（26 工具）**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / 网页 / curl 均可直连 |
 | **人工优先与后台控制** | 支持人工打断与部分后台控制 | 优先无干扰后台交互与后台截屏，检测到人工移动鼠标或按键自动退让，支持幂等键防误重复点击 |
 | **平台覆盖** | 多以 macOS 为主，部分依赖本地运行环境 | **全平台原生单文件**覆盖 Windows（x64/ARM64）、macOS（Apple Silicon/Intel/Universal）、Linux（x64/ARM64） |
 | **运维与扩展生态** | 聚焦对话式桌面操作 | 内置 **硬件/GPU/DNS/端口巡检、快速文件检索、日志读取、定时任务排程、找图/找色/文字识别、Bark/企微/飞书/Webhook 通知中心** 一站式闭环 |
@@ -86,21 +86,19 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | 模块 | 能力摘要 |
 | :--- | :--- |
 | **接口说明与 AI 指引** | 提供机器可读能力清单与 AI Agent 操作提示词，连接即用 |
-| **系统与硬件探测** | 查询主机状态、CPU、内存、显卡、磁盘、多屏拓扑、进程列表，支持进程内存释放 |
-| **网络与 DNS 诊断** | 查看网卡与系统代理、DNS 解析测速、一键刷新 DNS 缓存、TCP 端口探测与监听端口归属查询 |
-| **窗口管理** | 枚举桌面窗口，控制显示、置前、最小化、最大化、还原、移动与调整大小 |
-| **界面控件操控** | 读取界面控件结构、查找控件、等待元素出现/消失/可用并执行后台语义交互 |
-| **键鼠与剪贴板** | 派发点击、滚轮、快捷键、文本输入等动作序列，以及系统剪贴板读写 |
-| **窗口与区域截屏** | 单窗口截屏（支持后台截屏）与全屏/指定区域截屏，支持直接返回原始 PNG 图片 |
-| **找图、找色与文字识别** | 模板找图返回可点击中心坐标、颜色监测、自定义图库比对、系统自带文字识别与关键词监测 |
-| **多渠道消息与告警通知** | 支持 **Bark / 企业微信群 / 飞书群 / 通用 Webhook**，支持正常消息主动推送与事件自动告警 |
-| **受控命令与外部工具** | 分级权限控制本机命令执行，支持超时与输出截断；支持调度已登记的外部只读工具 |
-| **应用与系统服务** | 受控启动应用、安全结束进程（保护系统关键进程）与枚举系统服务 |
+| **系统、内存回收与磁盘** | 硬件/GPU/磁盘快照、**批量安全内存回收（不杀进程不掉线）**、**秒级大文件定位与白名单过期临时/日志清理**、内置定期健康巡检汇报 |
+| **网络与 DNS 优选** | 网卡与系统代理查看、DNS 解析测速、**多组 DNS 并发测速优选与一键设置/恢复**、刷新 DNS 缓存、TCP 探测与监听端口归属查询 |
+| **窗口与防黑屏坐标适配** | 窗口枚举与控制、**桌面黑屏唤醒与彻底防息屏休眠**、分辨率查询与调整、**跨分辨率 / 网页比例 / 相对窗口 坐标自动换算** |
+| **界面控件与实时监控流** | 控件树读取/查找/等待/后台交互；提供 **轻量 MJPEG 实时画面流（`<img src>` 直接播放）**、**全局事件 SSE** 与 **单软件 UIA 控件树增量变动 SSE** |
+| **键鼠与剪贴板** | 派发点击、滚轮、快捷键、文本输入等动作序列（原生支持自动坐标转换），以及系统剪贴板读写 |
+| **截屏、找图、差异监控与 OCR** | 窗口/区域后台截屏、模板找图、颜色监测、自定义图库比对、**前后页面/区域变动差异监控（变动外接框 + 卡死静止告警）** 与系统自带文字识别 |
+| **多渠道消息与告警通知** | 支持 **Bark / 企业微信群 / 飞书群 / 通用 Webhook**，支持正常消息主动推送、**可自定义周期（如每 6 小时）报平安**与事件自动告警 |
+| **进程、应用、服务与看门狗** | 进程列表/安全结束、**已安装应用列表查询**、打开软件、**系统服务查询与受控启停/重启**、分级受控命令执行、**进程句柄/GDI/假死窗口泄露巡检**与**进程/端口综合看门狗** |
 | **防休眠与会话状态** | 查询当前桌面会话状态，按需开启或关闭防休眠与防息屏保活 |
 | **文件与日志操作** | 列目录、读取大日志尾部内容、计算文件校验值与安全写入文件 |
 | **快速文件检索** | 建立文件索引并按名称、扩展名、类型、大小与时间快速检索 |
 | **定时任务排程** | 支持固定周期、Cron 与一次性定时任务，支持多步骤编排、暂停恢复、手动触发与执行历史查询 |
-| **授权与安全护栏** | 一次性授权管理（避免重复授权弹窗）、一键暂停/恢复自动化以及审计事件查询 |
+| **访问 Key 与安全护栏** | **默认无 Key 免密模式（本机开箱即用）**，支持命令行或接口一键开启全局单 Key 保护（防其它程序随意调用、防爆破限流）、一次性授权管理与人工优先退让护栏 |
 
 ---
 
@@ -149,18 +147,25 @@ irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
 - 默认监听不易冲突的高位端口 **`19100`（HTTP/WS/MCP）** 与 **`19101`（gRPC）**，支持 `--port` / `--grpc-port` 随时自定义；遇到端口被占会自动顺延切换至空闲端口（加 `--strict-port` 可强锁端口）。
 - Windows 与 macOS 桌面环境默认提供极轻量**系统托盘 / 状态栏图标**（右键可查看运行状态与端口、一键暂停/恢复、打开文档、安全退出；纯无头服务器可传 `--no-tray`）。
 
+- **默认无 Key 免密模式**：本机启动开箱即用，零配置负担；如需防止本机或局域网其他程序随意调用，可随时通过 `--token`、命令行 `our-skydive-daemon set-key` 或接口 `POST /api/v1/auth/key/set` 一键开启全局访问 Key（支持 `X-API-Key` 或 `Authorization: Bearer` 传参，内置防爆破冷却）。
+
 ```bash
-# macOS / Linux 启动
+# 1. 默认无 Key 模式直接启动（本机开箱即用）
+our-skydive-daemon
+
+# 2. 按需一键设置访问 Key（立即热生效、重启沿用；加 --generate 自动生成强 Key；加 --clear 恢复无 Key）
+our-skydive-daemon set-key your-secret
+our-skydive-daemon set-key --generate
+our-skydive-daemon set-key --clear
+
+# 3. 带参数启动（Windows 零黑窗后台运行 + 右下角系统托盘图标）
 our-skydive-daemon --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
 
-# Windows PowerShell 启动（零黑窗后台运行 + 右下角系统托盘图标）
-our-skydive-daemon.exe --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
+# 4. 任意系统命令行一键优雅停止服务（自动识别实际监听端口）
+our-skydive-daemon stop
 
-# 任意系统命令行一键优雅停止服务（自动识别实际监听端口）
-our-skydive-daemon stop --token your-secret
-
-# 按当前系统生成开机自启与一次性权限配置（Windows / macOS / Linux 通用）
-our-skydive-daemon install-service --host 0.0.0.0 --port 19100 --grpc-port 19101 --token your-secret
+# 5. 按当前系统生成开机自启与一次性权限配置（Windows / macOS / Linux 通用）
+our-skydive-daemon install-service --host 127.0.0.1 --port 19100 --grpc-port 19101
 ```
 
 ### 直接调用 GitHub 在线资源（无需克隆仓库）
@@ -281,6 +286,45 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
   http://127.0.0.1:19100/api/v1/schedules
 ```
 
+### 7. 实时画面流（MJPEG）、事件 SSE、UIA 监控 SSE 与页面变动检测
+
+```html
+<!-- 网页零 JS 直接观看实时桌面画面（支持 fps / quality / scale / region / hwnd 过滤） -->
+<img src="http://127.0.0.1:19100/api/v1/stream/mjpeg?fps=4&quality=70&scale=0.5" />
+
+<script>
+// 1. 订阅全局实时事件 SSE（自动断线续传）
+const ev = new EventSource("http://127.0.0.1:19100/api/v1/events/sse?last_seq=0");
+ev.addEventListener("audit_event", (e) => console.log("事件:", JSON.parse(e.data)));
+
+// 2. 订阅指定软件窗口 UIA 控件树增量变动 SSE（仅变动时推 added / removed / changed）
+const uia = new EventSource("http://127.0.0.1:19100/api/v1/uia/watch/sse?hwnd=123456&pid=7890&interval_ms=1500");
+uia.addEventListener("uia_diff", (e) => console.log("控件树变化:", JSON.parse(e.data)));
+</script>
+```
+
+```bash
+# 批量安全回收高占用进程内存（跳过系统核心进程，不杀进程不掉线）
+curl -m 15 -X POST -H "Content-Type: application/json" -d '{"min_rss_mb":120}' \
+  http://127.0.0.1:19100/api/v1/hardware/memory/reclaim
+
+# 磁盘大目录/大文件秒级分析 + 白名单临时文件安全清理预览
+curl -m 20 -X POST -H "Content-Type: application/json" -d '{"top_files":10,"top_dirs":10}' \
+  http://127.0.0.1:19100/api/v1/disk/analyze
+curl -m 20 -X POST -H "Content-Type: application/json" -d '{"older_than_hours":24,"dry_run":true}' \
+  http://127.0.0.1:19100/api/v1/disk/cleanup
+
+# 跨分辨率坐标自动换算（不改目标机分辨率，按设计基准 1920x1080 自动映射当前屏幕坐标）
+curl -m 10 -X POST -H "Content-Type: application/json" \
+  -d '{"coord_space":{"kind":"design_resolution","ref_width":1920,"ref_height":1080},"x":960,"y":540}' \
+  http://127.0.0.1:19100/api/v1/display/map-point
+
+# 前后页面变动差异监控（变动超 1.5% 或连续静止卡死可自动发通知）
+curl -m 15 -X POST -H "Content-Type: application/json" \
+  -d '{"monitor_key":"main-screen","source":{"kind":"region"},"min_diff_percent":1.5,"notify_on_change":true}' \
+  http://127.0.0.1:19100/api/v1/vision/diff-monitor
+```
+
 ---
 
 ## 接入方式
@@ -322,7 +366,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ### MCP 接入（AI 客户端 / IDE）
 
-提供 **25 个高内聚 MCP 工具**，支持两种模式：
+提供 **26 个高内聚 MCP 工具**，支持两种模式：
 
 - **HTTP 模式（推荐）**：`http://127.0.0.1:19100/mcp`，请求头 `Authorization: Bearer your-secret`
 - **Stdio 模式**：
@@ -357,7 +401,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ## 安全与使用提示
 
-- 请务必通过 `--token` 设置高强度访问密钥；如需对外网或局域网开放端口，请配合防火墙与内网隧道使用。
+- 本机使用时默认处于**无 Key 免密模式**开箱即用；如需防止本机其他程序或局域网随意调用，请运行 `our-skydive-daemon set-key --generate` 或通过 `--token` 一键开启全局单 Key 保护（内置防爆破冷却）。
 - 默认命令模式为 `readonly`（只读安全模式），请按实际需求切换至 `scoped` 或 `full`。
 - 本工具仅限用于本人合法授权设备上的运维、测试、家庭监护与自动化任务。
 

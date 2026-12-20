@@ -39,7 +39,7 @@ Inspired by next-generation desktop computer-use projects such as **Skydive**, *
 | Dimension | Interactive Desktop Agents (e.g., Skydive / Open-Skydive / Freefall) | Our-Skydive |
 | :--- | :--- | :--- |
 | **Form Factor** | Interactive desktop/voice app for single-user sessions | **Headless single-binary daemon** — zero GUI footprint, connect any web or native UI if needed |
-| **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / gRPC / MCP (25 tools)** for Claude, GPT, Gemini, DeepSeek, Ollama, Python, Go, Java, or `curl` |
+| **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / SSE / Live MJPEG / gRPC / MCP (26 tools)** for Claude, GPT, Gemini, DeepSeek, Ollama, Web UIs, Python, Go, Java, or `curl` |
 | **Human-First Safety** | Supports manual interruption & basic background actions | Prioritizes non-intrusive background actions & background capture, automatically yields on physical mouse/keyboard input, and supports idempotency keys to prevent duplicate clicks |
 | **Platform Coverage** | Primarily macOS-first or runtime-dependent | **Native single binary** across Windows (x64/ARM64), macOS (Apple Silicon/Intel/Universal), and Linux (x64/ARM64) |
 | **Ops & Alerting Ecosystem** | Focused on conversational desktop tasks | Built-in **hardware/GPU/DNS/port diagnostics, instant file search, log tailing, scheduled workflows, image/color matching, OCR, and Bark / WeCom / Feishu / Webhook notifications** |
@@ -85,21 +85,19 @@ Plug directly into existing monitoring dashboards, ticketing systems, bastion ho
 | Module | Capabilities |
 | :--- | :--- |
 | **Self-Describing Docs & AI Prompt** | Machine-readable capability catalog and ready-to-use AI System Prompt endpoints |
-| **System & Hardware Inspection** | Service status, host info, CPU, memory, GPUs, disks, display topology, process list, and memory trimming |
-| **Network & DNS Diagnostics** | Network interfaces, DNS resolution latency, DNS cache flush, TCP port ping, listening port-to-PID mapping, and proxy status |
-| **Window Management** | Enumerate desktop windows and control visibility, focus, minimize, maximize, restore, move, and resize |
-| **UI Element Control** | Read UI trees, find controls, wait for element state changes, and invoke background semantic actions |
-| **Input & Clipboard** | Dispatch clicks, scrolls, hotkeys, and text input sequences; read and write the system clipboard |
-| **Window & Region Capture** | Single-window capture (with background mode) and full/partial screen capture with direct raw PNG output |
-| **Image, Color & Text Recognition (OCR)** | Template image matching with click coordinates, color pixel monitoring, custom image watchlist matching, and native OS text recognition with keyword alerts |
-| **Multi-Channel Notifications** | Send proactive messages or automated event alerts to **Bark, WeCom, Feishu (with signing), and generic HTTP Webhooks** |
-| **Controlled Commands & Helpers** | Tiered-policy command execution with timeouts and output limits, plus registered read-only helper execution |
-| **Apps & System Services** | Launch applications, safely terminate processes (with critical system process protection), and list OS services |
+| **System, Memory Reclaim & Disk** | Hardware/GPU/disk snapshots, **safe batch memory reclaim (no process killing)**, **rapid large-file/folder analyzer & allowlisted temp cleanup**, and built-in scheduled health summaries |
+| **Network & DNS Optimization** | Interfaces, DNS latency, **parallel DNS benchmark & one-click static/DHCP DNS switching**, cache flush, TCP ping, listening port-to-PID mapping, and proxy status |
+| **Windows, Anti-Blackscreen & Coord Mapping** | Window management, **display wake/recovery & persistent anti-sleep**, resolution queries/changes, and **automatic cross-resolution / web-ratio / window-relative coordinate mapping** |
+| **UI Control & Live Streams (MJPEG / SSE)** | UI tree read/find/wait/act; **lightweight live MJPEG screen stream (`<img src>` ready)**, **global Event SSE**, and **per-app UIA tree incremental diff SSE** |
+| **Input & Clipboard** | Dispatch clicks, scrolls, hotkeys, and text sequences (with automatic `coord_space` mapping); read and write the system clipboard |
+| **Capture, Vision, Page Diff & OCR** | Window/region background capture, template image matching, color detection, custom watchlists, **before/after page diff & freeze detection**, and native OS OCR |
+| **Multi-Channel Notifications** | Send proactive messages, **configurable periodic healthy check-ins (e.g. every 6h)**, or instant alerts to **Bark, WeCom, Feishu, and generic Webhooks** |
+| **Processes, Apps, Services & Watchdog** | Process listing & safe kill, **installed app discovery**, app launch, **OS service listing & controlled start/stop/restart**, tiered command execution, **handle/GDI/hung-window leak diagnostics**, and **process/port watchdog** |
 | **Power & Session Control** | Inspect active desktop session state and toggle wake-lock / keep-display-on protection |
 | **File & Log Operations** | List directories, tail large logs safely, compute file checksums, and perform atomic text writes |
 | **Instant File Search** | Build local file indexes and query rapidly by keyword, extension, type, size, or modification time |
 | **Scheduled Workflows** | Interval, Cron, and one-shot scheduled multi-step pipelines with pause/resume, manual trigger, and run history |
-| **Grants & Safety Guard** | One-time persistent authorization management (no repeated prompts), instant pause/resume guard, and audit log |
+| **Access Key & Safety Guard** | **Keyless by default for local zero-friction use**, optional one-command global access key (`set-key` / hot API toggle with brute-force cooldown), one-time grants, and human-first yield guard |
 
 ---
 
@@ -148,15 +146,23 @@ irm https://raw.githubusercontent.com/snamper/our-skydive/main/install.ps1 | iex
 - Uses conflict-resistant high ports **`19100` (HTTP/WS/MCP)** and **`19101` (gRPC)** by default (customizable via `--port` / `--grpc-port`), with **automatic fallback to the next free port** on conflict (pass `--strict-port` to lock exact ports).
 - On Windows and macOS desktops, a lightweight native **system tray / menu bar icon** displays live status & port and lets you pause/resume, open docs, or quit cleanly (pass `--no-tray` for strictly headless servers).
 
+- **Keyless by default** for effortless local calls; enable optional single-key protection anytime via `--token`, `our-skydive-daemon set-key`, or `POST /api/v1/auth/key/set` (supports `X-API-Key` or `Authorization: Bearer` with built-in brute-force cooldown).
+
 ```bash
-# macOS / Linux
+# Default keyless local start
+our-skydive-daemon
+
+# Optional: set, generate, or clear a persistent global access key (hot-reloaded)
+our-skydive-daemon set-key your-secret
+our-skydive-daemon set-key --generate
+our-skydive-daemon set-key --clear
+
+# Start with explicit options (Windows runs silently with zero console window + tray icon)
 our-skydive-daemon --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
 
-# Windows PowerShell (zero console window + system tray icon)
-our-skydive-daemon.exe --host 127.0.0.1 --port 19100 --grpc-port 19101 --token your-secret --command-mode readonly
-
 # Gracefully stop the running daemon from any terminal (auto-detects active port)
-our-skydive-daemon stop --token your-secret
+our-skydive-daemon stop
+```
 
 # Print native startup service configuration for your OS (Windows / macOS / Linux)
 our-skydive-daemon install-service --host 0.0.0.0 --port 19100 --grpc-port 19101 --token your-secret
