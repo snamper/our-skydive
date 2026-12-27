@@ -4,6 +4,69 @@
 
 ---
 
+## [v0.6.22] - 2026-12-27
+
+### 新增与优化 / Added & Improved
+- **AI 极速单跳感知、SoM 编号一步操控、软打断与情景记忆**：
+  - **极速缩放 JPEG 截屏**：`POST /api/v1/capture/region` 与 `/capture/window` 新增 `format="jpeg"`、`quality`、`scale`、`max_width`、`draw_cursor`，全屏/区域 JPEG 优先走零 PNG 内存直采（`fast_rgb_jpeg`），1080p 截屏体积从 ~2 MB 压至 ~100–150 KB，大幅加速多模态 VLM 读图与局域网传输；
+  - **单跳全量感知 `POST /api/v1/agent/observe`**：一次请求合并返回前景窗口、显示器、快速缩放 JPEG 截屏、可选 SoM/OCR、增量系统通知、情景时间线与 Six-Clock 分阶段耗时 `timings_ms`；
+  - **SoM 编号一步点击 `POST /api/v1/agent/act-som`**：内置 30s 短时 SoM 缓存，外部 AI 看图后直接传 `mark_id` + `action`（`click`/`double_click`/`right_click`/`hover`/`type`/`invoke`/`focus`）即可一步落地，免去模型手工算坐标；
+  - **全双工实时语音软打断 `POST /api/v1/agent/barge-in`**：毫秒级中止正在执行的 `input/sequence` 与高危倒计时、清除临时 Guide 提示，但**绝不锁死引擎**（`engine_paused=false`），下一句指令无缝接管；
+  - **纯内存有界情景时间线 `GET/DELETE /api/v1/agent/timeline` & `POST /api/v1/agent/timeline/note`**：硬上限 256 条，自动去重连续同窗口切换，按时间窗/类型/关键词回溯最近桌面上下文；同步为系统通知查询补齐 `since_ts_ms` 增量拉取；
+  - **全生态 AI Tool Schema 一键导出**：新增 `GET /api/v1/docs/tools?format=openai|gemini|mcp`，零手写接入 OpenAI Realtime / Gemini Live / Dify / LangGraph；MCP 工具扩充至 **38 个**。
+- **Guide 悬浮引导增强（常驻标注 + 撤回 + 零闪烁灵动岛 HUD）**：
+  - 支持 `keep_until_cleared: true` 常驻屏幕标注与 `tag` 逻辑分组批量擦除；
+  - 新增 `POST /api/v1/guide/undo` 撤回最近标注；
+  - 修复同 `id` 原地刷新触发 120ms 淡入闪烁问题，新增 `POST /api/v1/guide/hud` 实现零闪烁悬浮状态条 / 语音字幕胶囊。
+- **全模态多媒体采集、摄像头抓拍与设备试音自检**：
+  - **多媒体设备枚举 `GET /api/v1/media/devices`**：统一枚举麦克风、扬声器、摄像头、显示器及采集后端能力；
+  - **设备试音与电平健康检测 `POST /api/v1/media/audio/test`**：支持 `mic_check`（计算 `rms_dbfs`/`peak_dbfs`/`silent`/`clipping`/`active_ratio`/20 段波形条与中文诊断）、`speaker_tone`（纯 Rust 柔和 C5→E5 双音测试音原生播放）与 `loopback_test`；
+  - **摄像头单帧抓拍 `POST /api/v1/media/camera/snapshot`（支持 `?raw=true`）**：单帧抓拍完毕立即关闭句柄灭灯；优先 `ffmpeg`，Windows 无 `ffmpeg` 时原生 `avicap32.dll` 零依赖兜底；
+  - **有界轻量录屏 / 录音 / 摄像头录像 `POST /api/v1/media/record/start|stop`、`GET status`、`GET/DELETE recordings`**：内置纯 Rust 标准 **RIFF MJPEG-AVI** 录屏写入器（**零 ffmpeg 依赖可直录可播放**）与 Windows 原生 WinMM **16kHz mono PCM WAV** 流式录音（直喂外部 ASR），并发硬限 1 路视频 + 1 路音频、硬时长上限 300s、自动磁盘淘汰、录完直连 `/api/v1/files/stream` 或 `/share/{code}` 拉取分享。
+- **硬件外设全面检测与周边设备通信**：
+  - **外设盘点与热插拔检测**：新增 `GET /api/v1/devices/inventory`（USB/蓝牙/串口/摄像头/声卡/打印机/HID/电池）、`GET /api/v1/devices/serial/ports`、`POST /api/v1/devices/diff`（对比快照发现刚插拔设备）；
+  - **原生串口短事务通信 `POST /api/v1/devices/serial/transact`**：支持 UTF-8 文本与 Hex 十六进制字节收发，用完立即释放 COM 口，方便控制继电器、单片机（ESP32/Arduino）、电子秤、扫码枪、PLC；
+  - **周边硬件原始 TCP / UDP 报文 `POST /api/v1/devices/socket/transact`**：支持文本/Hex 收发与 UDP 广播探测（覆盖热敏小票打印机 9100 ESC/POS、Modbus-TCP、网络继电器、串口服务器等）；
+  - **本机硬件快捷控制 `POST /api/v1/devices/system/control`**：支持系统音量查询/调节/静音与屏幕亮度读写。
+
+---
+
+## [v0.6.21] - 2026-12-27
+
+### 新增与优化 / Added & Improved
+- **大文件 Range 流式闪传、临时取件码分享与免配集群同步**：
+  - 新增 `GET/HEAD /api/v1/files/stream?path=...`：64 KiB 固定低内存流式下载任意大文件，原生支持 HTTP `Range` (`206 Partial Content`) 断点续传；
+  - 新增 `POST /api/v1/files/share`、`GET /api/v1/files/shares`、`DELETE /api/v1/files/share/{code}` 与免鉴权公开取件 `GET/HEAD /share/{code}`（有界 128 槽、支持 TTL 与下载次数上限）；
+  - 新增 `POST /api/v1/files/pull` 与 `POST /api/v1/files/sync`：无需配置集群即可直连对端节点拉取大文件（`.part` 断点续传 + SHA-256 原子校验）或增量同步目录。
+- **浏览器跨站 Origin / DNS Rebinding 防护**：拦截来自非本机、非局域网公网浏览器 `Origin` 的未凭据跨站请求（返回 `HTTP 403 untrusted_browser_origin`），防止恶意网页暗中操控本机接口。
+
+---
+
+## [v0.6.5 ~ v0.6.20] - 2026-12-21 ~ 2026-12-26
+
+### 累计核心演进 / Cumulative Highlights
+- **Guide 透明穿透桌面悬浮引导与安全护栏升级**：
+  - Windows（Win32 `WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE`）与 macOS（AppKit 无边框穿透 `NSWindow`）双端原生真实桌面叠加层，10 种视觉图形、滞留+平滑淡出、动作级 `visual_guide`、`dry_run` 演练不落地与高危动作倒计时；
+  - 新增**双击 `Esc` 急停退出护栏**（`POST /api/v1/guard/emergency-stop`、`GET/PUT /api/v1/guard/config`）、**私密窗口/应用黑白名单屏蔽与截屏自动打码**（`GET/PUT /api/v1/privacy/rules`）及 **UIA + 视觉 Set-of-Mark(SoM) `[1][2][3]` 融合标注**（`POST /api/v1/vision/som`）。
+- **多机一控多集群协同、操控黑白名单（ACL）与跨机高速传输**：
+  - 新增 `/api/v1/cluster/{nodes,peers,proxy,broadcast,sync,transfer,workflow,rollout,link-status}`，支持一控多透明代理、并发扇出、多机条件等待协同流水线、插件免重启热更新与主程序分批滚动更新；被控端托盘自动变色与呼吸闪烁联机提示；
+  - 新增来源+动作黑白名单 `GET/PUT /api/v1/control/acl` 与跨应用纯内存桌面互斥租约 `/api/v1/desktop/lease/*`；
+  - 新增连续高频动作流水线 `POST /api/v1/input/sequence` 与热插拔轻量插件系统 `/api/v1/plugins/*`（支持远程/GitHub 下载安装与本地 HTTP 透明反代）。
+- **通用日常处理函数（2FA / 加密 / 哈希 / 编解码）与看门狗增强**：
+  - 新增 `GET /api/v1/utils/ops`、`POST /api/v1/utils/run`、`POST /api/v1/utils/batch`（内置 RFC 6238 TOTP / HOTP 2FA、流式哈希、HMAC、AES-256-CBC、JWT、Gzip、正则、JSON、Diff 等）；
+  - 看门狗新增窗口状态/类名/OCR 文本断言、附属干扰弹窗自动关闭与异常自动截屏图文告警推送。
+
+---
+
+## [v0.6.4] - 2026-12-21
+
+### 新增 / Added
+- **跨平台一键自更新引擎（GitHub / 内网 URL / 文件直传）**：新增 `GET /api/v1/service/update-check`、`POST /api/v1/service/self-update`（支持 `from_github: true` + SHA-256 强校验）与 `POST /api/v1/service/self-update/upload`（64 MiB 流式上传热替换，Windows 无弹窗原位 `.old` 归档与零端口漂移热交接）。
+- **通用 SQLite / 加密数据库只读中转与增量监控**：新增 `/api/v1/sqlite/{inspect,query,batch-poll,export,watch,cache}`，严格只读绝不锁库，自动支持明文 SQLite、SQLCipher 3/4 与 SQLite3MultipleCiphers（WAL 增量与页面缓存复用）。
+- **零客户端网页远控台（`GET /viewer`）与内置隧道**：内置 `<13 KB` 零依赖网页远控台、TCP 端口转发 `/api/v1/network/forward` 与反向中继网关 `/api/v1/relay/*`。
+
+---
+
 ## [v0.6.3] - 2026-12-20
 
 ### 优化与新增 / Improved & Added

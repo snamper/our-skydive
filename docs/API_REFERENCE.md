@@ -40,7 +40,9 @@
 - `GET /health` — 服务存活检查（无需鉴权）
 - `GET /api/v1/docs` — 功能与接口清单 JSON
 - `GET /api/v1/docs/ai-prompt` — AI 操作说明（默认 Markdown，`?format=json` 返回 JSON）
+- `GET /api/v1/docs/tools` — 导出标准 AI Function Calling 工具定义（`?format=openai|gemini|mcp`）
 - `GET /api/v1/status` (`status`) — 服务运行状态
+- `GET /viewer` — 免客户端内置轻量网页远控台（实时画面 + Guide 矢量叠画 + 远程文件与终端）
 
 ### 系统、硬件与网络
 - `GET /api/v1/system/info` (`system.info`) — 主机系统信息
@@ -83,8 +85,9 @@
 - `POST /api/v1/uia/tree` (`uia.tree`) / `/find` (`uia.find`) / `/wait` (`uia.wait`) / `/act` (`uia.act`) — 界面控件读取、查找、等待与交互
 - `POST /api/v1/input/dispatch` (`input.dispatch`) — 键鼠动作派发（支持 `coord_space` 跨分辨率/归一化/窗口相对坐标自动换算）
 - `GET /api/v1/clipboard` (`clipboard.read`) / `POST /api/v1/clipboard` (`clipboard.write`) — 剪贴板读写
-- `POST /api/v1/capture/window` (`capture.window`) — 单窗口截屏（加 `?raw=true` 直接返回 PNG）
-- `POST /api/v1/capture/region` (`capture.region`) — 全屏/指定区域截屏（加 `?raw=true` 直接返回 PNG）
+- `POST /api/v1/capture/window` (`capture.window`) — 单窗口截屏（支持 `format=jpeg` + `scale`/`max_width`/`quality`；加 `?raw=true` 直接返回二进制图）
+- `POST /api/v1/capture/region` (`capture.region`) — 全屏/指定区域截屏（传 `format=jpeg` + `max_width` 走零 PNG 内存直采提速 5-10 倍；加 `?raw=true` 直接返回二进制图）
+- `POST /api/v1/input/sequence` (`input.sequence`) — 单事务高频连续动作流水线（绑定窗口/等待弹窗/激活/剪贴板/键鼠/OCR定位断言/UIA 查找动作，支持 `visual_guide` 与软打断）
 - `POST /api/v1/display/recover` (`display.recover`) — 桌面黑屏/卡死安全唤醒与重绘恢复
 - `POST /api/v1/display/prevent-sleep` (`display.prevent_sleep`) — 彻底禁止黑屏、息屏与休眠
 - `GET /api/v1/display/modes` (`display.modes`) / `POST /api/v1/display/resolution` (`display.set_resolution`) — 分辨率查询与安全调整
@@ -139,8 +142,40 @@
 - `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻）
 - `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
 
+### 外部 AI 极速感知、SoM 一步操控、软打断、情景时间线与 Guide 悬浮引导（v0.6.22 新增/增强）
+- `POST /api/v1/agent/observe` — 单跳全量桌面感知（前景窗口 + 缩放 JPEG 截屏 + 可选 SoM/OCR + 增量系统通知 + 情景时间线 + Six-Clock 分阶段耗时 `timings_ms`）
+- `POST /api/v1/agent/act-som` — 凭最新 SoM `[1][2][3]` 编号一步操控控件（`click`/`double_click`/`right_click`/`hover`/`type`/`invoke`/`focus`，免算坐标）
+- `POST /api/v1/agent/barge-in` (`agent.barge_in`) — 全双工实时语音软打断（毫秒级中止在途序列/倒计时/临时 Guide，**不锁死引擎**）
+- `GET/DELETE /api/v1/agent/timeline` & `POST /api/v1/agent/timeline/note` — 纯内存有界（256 条）情景记忆时间线查询、写入备注与清空
+- `POST /api/v1/guide/show` (`guide.show`) / `/clear` (`guide.clear`) / `/undo` (`guide.undo`) / `/hud` (`guide.hud`) / `GET /api/v1/guide/status` / `GET/PUT /api/v1/guide/config` — 真实桌面鼠标穿透悬浮标注（支持常驻 `keep_until_cleared`、`tag` 按组清除、撤回与零闪烁灵动岛字幕条）
+- `POST /api/v1/vision/som` (`vision.som`) — UIA + 视觉 Set-of-Mark `[1][2][3]` 融合标注（支持 `?raw=true` 与 `show_on_desktop`）
+- `POST /api/v1/guard/emergency-stop` / `GET/PUT /api/v1/guard/config` — 双击 `Esc` 急停、全局 `Dry-Run` 演练与高危倒计时配置
+- `GET/PUT /api/v1/privacy/rules` / `POST /api/v1/privacy/check` — 私密窗口/应用黑白名单屏蔽与全屏截屏自动打码
+
+### 全模态多媒体采集、试音自检、摄像头与硬件外设通信（v0.6.22 新增）
+- `GET /api/v1/media/devices` — 枚举本机麦克风、扬声器、摄像头与显示器
+- `POST /api/v1/media/audio/test` — 麦克风电平试音（`mic_check`：RMS/Peak/静音/削波/20段波形诊断）、扬声器双音测试（`speaker_tone`）与综合测试（`loopback_test`）
+- `POST /api/v1/media/camera/snapshot` — 摄像头单帧抓拍（支持 `?raw=true` 直出 JPEG，拍完立即释放设备灭灯）
+- `POST /api/v1/media/record/start` / `/stop` / `GET /status` / `GET /recordings` / `DELETE /recordings/{name}` — 有界轻量录屏（纯 Rust 零依赖标准 MJPEG-AVI）、录音（原生 16kHz PCM WAV）与摄像头录像
+- `GET /api/v1/devices/inventory` — 全面盘点本机硬件外设（`?category=usb|serial|bluetooth|camera|audio_in|audio_out|printer|hid|battery`）
+- `GET /api/v1/devices/serial/ports` — 枚举本机可用串口 / COM 端口
+- `POST /api/v1/devices/diff` — 检测硬件外设热插拔变动（新增/移除）
+- `POST /api/v1/devices/serial/transact` — 原生串口（COM/UART）短事务通信（支持文本与 Hex 字节收发，用完即关端口）
+- `POST /api/v1/devices/socket/transact` — 周边硬件原始 TCP/UDP 报文通信（小票打印机 9100、Modbus-TCP、网络继电器、UDP 广播探测）
+- `POST /api/v1/devices/system/control` — 系统硬件快捷控制（音量读写/静音、屏幕亮度读写）
+
+### 大文件闪传分享、免配同步、集群协同、通用工具箱、SQLite 只读池与自更新
+- `GET/HEAD /api/v1/files/stream?path=...` — 64 KiB 低内存任意大文件流式下载（支持 HTTP `Range` 206 断点续传）
+- `POST /api/v1/files/share` / `GET /shares` / `DELETE /share/{code}` / `GET/HEAD /share/{code}` — 局域网取件码免鉴权临时闪传分享
+- `POST /api/v1/files/pull` / `POST /api/v1/files/sync` — 免配集群直连节点断点拉取单文件与目录增量同步
+- `POST /api/v1/files/fast-copy` / `/manifest` / `/transfer/*` — 本机高速并行复制与跨机分块续传
+- `GET/POST/DELETE /api/v1/cluster/*` & `GET/PUT /api/v1/control/acl` — 多机一控多代理、并发扇出、协同流水线、集群滚动更新与操控黑白名单
+- `GET /api/v1/utils/ops` / `POST /api/v1/utils/run` / `/batch` — 通用日常处理函数（2FA TOTP/HOTP、哈希/HMAC、AES、JWT、Gzip、正则、JSON、Diff）
+- `POST /api/v1/sqlite/{inspect,query,batch-poll,export,watch}` & `GET/POST /api/v1/plugins/*` — 明文/加密 SQLite 只读池与热插拔插件/本地 HTTP 反代
+- `GET /api/v1/service/update-check` / `POST /api/v1/service/self-update` / `/self-update/upload` — 在线 GitHub 与离线内网一键热更新
+
 ---
 
-## 3. MCP 工具列表（31 个）
+## 3. MCP 工具列表（38 个）
 
-`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`virtual_desktop_control`、`system_notifications`、`network_monitor_firewall`、`browser_video_guard`、`browser_bridge`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。
+`desktop_docs_guide`、`desktop_status`、`desktop_system_probe`、`desktop_list_windows`、`desktop_window_control`、`virtual_desktop_control`、`system_notifications`、`network_monitor_firewall`、`browser_video_guard`、`browser_bridge`、`desktop_uia_tree`、`desktop_uia_act`、`desktop_uia_wait`、`desktop_input`、`desktop_input_sequence`、`desktop_guide`、`desktop_safety_privacy`、`desktop_agent_barge_in`、`desktop_agent_timeline`、`desktop_media_camera_audio`、`desktop_hardware_devices`、`desktop_clipboard`、`desktop_capture_window`、`desktop_capture_region`、`desktop_exec_command`、`desktop_run_helper`、`desktop_schedule_manage`、`desktop_guard_pause`、`desktop_hardware`、`desktop_network_dns`、`desktop_process_service`、`desktop_power_wakelock`、`desktop_file_ops`、`desktop_file_search`、`desktop_auth_grants`、`desktop_notify`、`desktop_vision`、`desktop_disk_display`。

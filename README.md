@@ -39,7 +39,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | 维度 | 传统交互式桌面 Agent（如 Skydive / Open-Skydive / Freefall） | Our-Skydive |
 | :--- | :--- | :--- |
 | **产品形态** | 面向单人交互的语音/界面客户端应用 | **无头服务化单文件（Headless Daemon）**，零界面干扰，如需前端可自由连接 |
-| **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / SSE / MJPEG 实时流 / gRPC / MCP（26 工具）**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / 网页 / curl 均可直连 |
+| **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / SSE / MJPEG 实时流 / gRPC / MCP（38 工具）+ OpenAI/Gemini Tool Schema 导出**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / 网页 / curl 均可直连 |
 | **人工优先与后台控制** | 支持人工打断与部分后台控制 | 优先无干扰后台交互与后台截屏，检测到人工移动鼠标或按键自动退让，支持幂等键防误重复点击 |
 | **平台覆盖** | 多以 macOS 为主，部分依赖本地运行环境 | **全平台原生单文件**覆盖 Windows（x64/ARM64）、macOS（Apple Silicon/Intel/Universal）、Linux（x64/ARM64） |
 | **运维与扩展生态** | 聚焦对话式桌面操作 | 内置 **硬件/GPU/DNS/端口巡检、快速文件检索、日志读取、定时任务排程、找图/找色/文字识别、Bark/企微/飞书/Webhook 通知中心** 一站式闭环 |
@@ -85,7 +85,12 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 
 | 模块 | 能力摘要 |
 | :--- | :--- |
-| **接口说明与 AI 指引** | 提供机器可读能力清单与 AI Agent 操作提示词，连接即用 |
+| **接口说明、AI 单跳感知与软打断** | 提供机器可读文档、AI 提示词与 **OpenAI/Gemini/MCP 标准 Tool Schema 导出（`/api/v1/docs/tools`）**；新增**单跳全量感知（`agent/observe`）**、**SoM 编号一步点击（`agent/act-som`）**、**实时语音毫秒级软打断（`agent/barge-in`，不锁死引擎）**与**256 条纯内存情景时间线（`agent/timeline`）** |
+| **Guide 透明穿透引导与安全护栏** | Windows / macOS 双端原生鼠标穿透悬浮标注 + `/viewer` 矢量叠画（10 种图形、常驻 `keep_until_cleared`、`undo` 撤回、零闪烁灵动岛状态条 `guide/hud`、`dry_run` 演练不落地与高危倒计时）；支持**双击 `Esc` 急停**、**私密窗口黑白名单自动打码**与**来源+动作 ACL 黑白名单** |
+| **全模态多媒体采集、摄像头与试音** | 枚举麦克风/扬声器/摄像头/显示器；**麦克风电平试音（RMS/Peak/静音/削波/20段波形诊断）与扬声器双音测试**；**摄像头单帧抓拍（拍完即释放灭灯）**；**纯 Rust 零依赖轻量录屏（标准 MJPEG-AVI）**与**原生 PCM WAV 录音**（严格有界、停服自动刷盘、可流式下载与取件码分享） |
+| **硬件外设检测与周边设备通信** | 全面盘点 **USB / 蓝牙 / 串口(COM) / 摄像头 / 声卡 / 打印机 / HID / 电池** 与**热插拔变动 Diff**；内置**原生串口短事务收发（UTF-8/Hex，用完即关 COM 口）**、**周边硬件原始 TCP/UDP 报文通信**（小票打印机 9100 / Modbus-TCP / 网络继电器 / UDP 发现）及系统音量/亮度控制 |
+| **多机集群、大文件闪传与网页远控** | 内置零依赖网页远控台 `GET /viewer`、TCP 端口转发与反向中继；支持**多机一控多代理/同步扇出/跨机流水线/分批热更新**；新增 **64 KiB 大文件 Range 流式下载、取件码临时闪传分享（`/share/{code}`）、免配集群断点拉取与目录增量同步** |
+| **通用日常工具、热插拔插件与 SQLite 只读池** | 统一传参日常工具箱（**2FA TOTP/HOTP**、哈希/HMAC、AES 加解密、JWT、Gzip、正则、Diff）；支持远程下载安装的**热插拔轻量插件与本地 HTTP 反代**；通用明文/加密 SQLite 只读连接池与增量监控 |
 | **系统、内存回收与磁盘** | 硬件/GPU/磁盘快照、**批量安全内存回收（不杀进程不掉线）**、**秒级大文件定位与白名单过期临时/日志清理**、内置定期健康巡检汇报 |
 | **网络、DNS 优选、旁路溯源与防火墙** | 网卡/代理/端口查看、多组 DNS 并发测速优选与一键设置、**纯旁路进程级异常外连溯源（精确到 exe 路径/命令行/父进程 + DNS 域名反关联）**、实时上下行网速、异常外连/篡改实时告警与**系统原生防火墙托管** |
 | **窗口、虚拟桌面与防黑屏适配** | 窗口枚举与**统一窗口控制**（免查 `hwnd` 直接按软件名/标题激活靠前、最大化/最小化/还原、置顶、居中、左右分屏）、**统一虚拟桌面控制**（打开视图/新建/切换/关闭/查窗口归属）、黑屏唤醒、防息屏休眠与跨分辨率坐标自动换算 |
@@ -327,6 +332,47 @@ curl -m 15 -X POST -H "Content-Type: application/json" \
   http://127.0.0.1:19100/api/v1/vision/diff-monitor
 ```
 
+### 8. AI 极速单跳感知、灵动岛 HUD、设备试音、零依赖录屏与周边硬件通信（v0.6.22 新增）
+
+```bash
+# 1. 一键导出标准 OpenAI / Gemini Function Calling Tool Schema（38 个工具零手写接入）
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/docs/tools?format=openai"
+
+# 2. 单跳全量感知（前景窗口 + 缩放 JPEG 截屏 + 增量通知 + 情景时间线 + 分阶段耗时 timings_ms）
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"include_screenshot":true,"format":"jpeg","max_width":1280,"include_som":true,"include_notifications":true}' \
+  http://127.0.0.1:19100/api/v1/agent/observe
+
+# 3. 凭 SoM 编号一步点击控件 & 实时语音毫秒级软打断（不锁死引擎）
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"mark_id":7,"action":"click","visual_guide":true}' http://127.0.0.1:19100/api/v1/agent/act-som
+curl -m 5 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"reason":"user_interrupted"}' http://127.0.0.1:19100/api/v1/agent/barge-in
+
+# 4. 零闪烁悬浮状态字幕条（灵动岛 HUD）& 撤回标注
+curl -m 5 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"text":"🎙️ 正在聆听，准备点击发送...","theme":"info","hold_ms":5000}' http://127.0.0.1:19100/api/v1/guide/hud
+
+# 5. 麦克风电平试音 / 扬声器双音测试 / 摄像头单帧抓拍（拍完即灭灯）
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"mode":"mic_check","duration_ms":1500}' http://127.0.0.1:19100/api/v1/media/audio/test
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"device_index":0,"max_width":1280}' -o cam.jpg "http://127.0.0.1:19100/api/v1/media/camera/snapshot?raw=true"
+
+# 6. 纯 Rust 零依赖轻量录屏（MJPEG-AVI）与原生 16kHz PCM WAV 录音
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"kind":"screen","max_duration_secs":30,"fps":6,"max_width":1280}' http://127.0.0.1:19100/api/v1/media/record/start
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"target":"all"}' http://127.0.0.1:19100/api/v1/media/record/stop
+
+# 7. 硬件外设全面检测、热插拔 Diff、原生串口收发（COM/UART）与周边硬件 TCP/UDP 通信
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/devices/inventory
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"port":"COM3","baud_rate":9600,"tx_hex":"A0 01 01 A2","read_timeout_ms":800}' http://127.0.0.1:19100/api/v1/devices/serial/transact
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"protocol":"tcp","host":"192.168.3.50","port":9100,"tx_text":"HELLO PRINTER\n","read_response":false}' http://127.0.0.1:19100/api/v1/devices/socket/transact
+```
+
 ---
 
 ## 接入方式
@@ -368,7 +414,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ### MCP 接入（AI 客户端 / IDE）
 
-提供 **26 个高内聚 MCP 工具**，支持两种模式：
+提供 **38 个高内聚 MCP 工具**（同时可通过 `GET /api/v1/docs/tools?format=openai|gemini|mcp` 导出标准 Function Calling Schema），支持两种模式：
 
 - **HTTP 模式（推荐）**：`http://127.0.0.1:19100/mcp`，请求头 `Authorization: Bearer your-secret`
 - **Stdio 模式**：

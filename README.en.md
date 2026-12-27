@@ -39,7 +39,7 @@ Inspired by next-generation desktop computer-use projects such as **Skydive**, *
 | Dimension | Interactive Desktop Agents (e.g., Skydive / Open-Skydive / Freefall) | Our-Skydive |
 | :--- | :--- | :--- |
 | **Form Factor** | Interactive desktop/voice app for single-user sessions | **Headless single-binary daemon** — zero GUI footprint, connect any web or native UI if needed |
-| **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / SSE / Live MJPEG / gRPC / MCP (26 tools)** for Claude, GPT, Gemini, DeepSeek, Ollama, Web UIs, Python, Go, Java, or `curl` |
+| **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / SSE / Live MJPEG / gRPC / MCP (38 tools) + OpenAI/Gemini Tool Schema export** for Claude, GPT, Gemini, DeepSeek, Ollama, Web UIs, Python, Go, Java, or `curl` |
 | **Human-First Safety** | Supports manual interruption & basic background actions | Prioritizes non-intrusive background actions & background capture, automatically yields on physical mouse/keyboard input, and supports idempotency keys to prevent duplicate clicks |
 | **Platform Coverage** | Primarily macOS-first or runtime-dependent | **Native single binary** across Windows (x64/ARM64), macOS (Apple Silicon/Intel/Universal), and Linux (x64/ARM64) |
 | **Ops & Alerting Ecosystem** | Focused on conversational desktop tasks | Built-in **hardware/GPU/DNS/port diagnostics, instant file search, log tailing, scheduled workflows, image/color matching, OCR, and Bark / WeCom / Feishu / Webhook notifications** |
@@ -84,7 +84,12 @@ Plug directly into existing monitoring dashboards, ticketing systems, bastion ho
 
 | Module | Capabilities |
 | :--- | :--- |
-| **Self-Describing Docs & AI Prompt** | Machine-readable capability catalog and ready-to-use AI System Prompt endpoints |
+| **AI Single-Hop Observe, Barge-in & Tool Schema** | Machine-readable docs, AI Prompt & **OpenAI/Gemini/MCP Tool Schema export (`/api/v1/docs/tools`)**; **single-hop `agent/observe`** (window + scaled JPEG + optional SoM/OCR + notifications + timeline + Six-Clock `timings_ms`), **one-step `agent/act-som`**, **millisecond soft `agent/barge-in`** (cancels in-flight tasks without locking the engine), and **256-entry bounded memory timeline** |
+| **Transparent Guide Overlay & Safety Guards** | Native click-through Windows/macOS desktop overlay + `/viewer` vector sync (10 shapes, persistent `keep_until_cleared`, `undo`, zero-flicker `guide/hud` Dynamic-Island pill, `dry_run` preview, irreversible countdown); **double-Esc emergency stop**, **privacy window redaction**, and **origin/action ACL** |
+| **Multimodal Media Capture, Camera & Audio Test** | Enumerate mics, speakers, cameras & displays; **mic level check (RMS/Peak/silent/clipping/20-bar waveform) & speaker chime test**; **single-shot camera snapshot** (immediately closes handle); **zero-dependency pure-Rust MJPEG-AVI screen recorder** & **native 16kHz PCM WAV audio recorder** with bounded caps |
+| **Hardware Inventory & Peripheral I/O** | Full **USB / Bluetooth / Serial (COM) / Camera / Audio / Printer / HID / Battery** inventory & **hotplug diff**; **native Serial/UART short transactions (UTF-8 / Hex)**, **raw TCP/UDP peripheral I/O** (thermal printers, Modbus-TCP, network relays, UDP discovery), and system volume/brightness control |
+| **Multi-Machine Cluster, Flash Share & Web Viewer** | Built-in zero-dep `/viewer` web remote console, TCP forward & reverse relay; **cluster proxy, broadcast, workflows, rolling updates**; **64 KiB Range streaming download, one-time share codes (`/share/{code}`), cluster-free file pull & incremental directory sync** |
+| **Utilities, Hot-Plug Plugins & Read-Only SQLite Pool** | Unified utility hub (**2FA TOTP/HOTP**, hash/HMAC, AES, JWT, Gzip, regex, diff); remote-installable **hot-plug plugins & local HTTP reverse proxy**; unified read-only plain/encrypted SQLite pool & change watch |
 | **System, Memory Reclaim & Disk** | Hardware/GPU/disk snapshots, **safe batch memory reclaim (no process killing)**, **rapid large-file/folder analyzer & allowlisted temp cleanup**, and built-in scheduled health summaries |
 | **Network, Passive Monitor & Firewall** | Interfaces, DNS benchmark & one-click switching, **zero-driver passive outbound connection attribution (PID, exe path, cmdline, parent, DNS domain correlation)**, live bandwidth rates, anomaly watch alerts, and **managed OS firewall rules** |
 | **Windows, Virtual Desktops & Display** | Window enumeration & **unified window control** (direct by process/title without hwnd: bring-to-front, maximize/minimize/restore, topmost, center, snap left/right), **unified virtual desktop control** (open view, create, switch, safe close, window-desktop lookup), anti-blackscreen wake, and cross-resolution coord mapping |
@@ -313,7 +318,9 @@ cli.notify_send("Inspection Complete", "All systems nominal", level="info")
 print(cli.vision_ocr({"kind": "region"}, contains_text="Error", notify_on_match=True))
 ```
 
-### MCP Server (25 Tools for AI Clients & IDEs)
+### MCP Server (38 Tools for AI Clients & IDEs + OpenAI/Gemini Schema Export)
+
+Also query `GET /api/v1/docs/tools?format=openai|gemini|mcp` to plug directly into OpenAI Realtime, Gemini Live, LangGraph, or Dify without hand-writing tool schemas.
 
 - **Streamable HTTP (Recommended)**: `http://127.0.0.1:19100/mcp` with header `Authorization: Bearer your-secret`
 - **Stdio Mode**:
