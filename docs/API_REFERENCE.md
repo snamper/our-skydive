@@ -138,8 +138,9 @@
 - `GET/PUT /api/v1/browser/bridge/settings` — 查询/热更新持久化浏览器桥接封装策略（默认保活、心跳周期 10–55s、最大并发监听数、调试端口巡检开关、默认 Webhook 转发地址）
 - `GET /api/v1/browser/bridge/tabs` (`browser.bridge.tabs`) — 枚举在线浏览器全部标签页（含 `discarded` / `auto_discardable` 休眠状态）
 - `POST /api/v1/browser/bridge/extract` (`browser.bridge.extract`) — 按需提取完整渲染后 HTML 源码、正文、DOM、表格、链接、表单、音视频或 `mode="structured"` 声明式结构化列表（支持后台标签页静默读取）
+- `POST /api/v1/browser/bridge/capture` — 非调试模式网页整页或按 CSS 选择器精准裁剪截屏（零 `debugger` 权限、自动适配高分屏 DPR，支持 `?raw=true` 直出 PNG/JPEG 与安全 `save_path` 落盘）
 - `GET /api/v1/browser/bridge/media` (`browser.bridge.media`) — 查询只读旁路捕获的真实 `.m3u8`/`.mpd`/`.mp4`/`.flv` 媒体流地址（可选 `include_live_dom=true`）
-- `POST /api/v1/browser/bridge/action` (`browser.bridge.action`) — 无抢焦点页面远控 RPA（`click`/`fill`/`select`/`scroll`/`wait_for`/`open_tab`/`close_tab`/`navigate`/`mute_tab`/`pause_media`/`overlay_show`/`overlay_hide`/`hide_elements`/`clear_hidden`）
+- `POST /api/v1/browser/bridge/action` (`browser.bridge.action`) — 无抢焦点页面远控 RPA（`click`/`fill`/`select`/`scroll`/`wait_for`/`open_tab`/`open_window`/`close_tab`/`navigate`/`mute_tab`/`pause_media`/`overlay_show`/`overlay_hide`/`hide_elements`/`clear_hidden`）
 - `GET/POST /api/v1/browser/bridge/rules` (`browser.bridge.rules.list` / `upsert`) / `DELETE /api/v1/browser/bridge/rules/{id}` (`delete`) — 四档持久化屏蔽与拦截展示规则（`url_block` / `url_redirect` / `page_overlay` / `hide_elements` / `keyword_filter`）
 - `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻，支持 `keep_awake` 与 `webhook_url` 异步直推）
 - `GET/POST /api/v1/browser/bridge/net-watch` (`browser.bridge.net_watch_status` / `net_watch`) — 按需向指定标签页挂载只读 `MAIN` 世界 `fetch`/`XHR` 响应体旁路监听（刷新自动重挂，支持 `keep_awake` 防休眠、`challenge_url_patterns` 挑战告警与 `webhook_url` 异步服务传递）

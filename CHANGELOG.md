@@ -4,6 +4,18 @@
 
 ---
 
+## [v0.6.26] - 2026-12-29
+
+### 非调试网页/元素精准截屏与自更新抗限流 / Non-Debug Element Capture & Rate-Limit Fallback
+- **非调试模式网页与指定 CSS 元素精准截屏（`POST /api/v1/browser/bridge/capture`）**：
+  - 仅调用标准 MV3 `chrome.tabs.captureVisibleTab`（零调试端口、零 `chrome.debugger` 权限、不抢鼠标），配合隔离沙箱测量目标 CSS 元素矩形与 `devicePixelRatio`，由 Rust 后端纯内存按物理像素精确裁剪（免疫跨域 Canvas 污染与 CSP 限制）；
+  - 支持 `jpeg`/`png`、可选 `?raw=true` 直出二进制图、可选留白 `padding` 及安全路径落盘 `save_path`；`browser/bridge/action` 新增 `open_window`（后台独立开窗便于多窗口并发后台截屏）。
+- **GitHub 自更新检查抗限流降级与 Python SDK 补齐**：
+  - `GET /api/v1/service/update-check` 与 `from_github: true` 支持 `GITHUB_TOKEN`/`GH_TOKEN`，并在匿名 API 触发 403/429 配额限流时自动降级解析 `/releases/latest` 跳转与 `SHA256SUMS.txt`；
+  - Python SDK 新增 `browser_bridge_capture()` 与 `browser_bridge_capture_bytes()`。
+
+---
+
 ## [v0.6.25] - 2026-12-29
 
 ### 非调试浏览器管控总览、保活封装设置与服务传递闭环 / Browser Fleet Overview, Keep-Awake & Webhook Relay

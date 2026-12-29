@@ -380,6 +380,10 @@ curl -m 10 -X PUT -H "Authorization: Bearer your-secret" -H "Content-Type: appli
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."],"keep_awake":true}' \
   http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
+# 非调试模式按 CSS 选择器精准裁剪网页元素截图（零调试端口、不抢鼠标，?raw=true 直出图片）
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"selector":".card-item","padding":4,"format":"jpeg"}' -o card.jpg \
+  "http://127.0.0.1:19100/api/v1/browser/bridge/capture?raw=true"
 ```
 
 ---
