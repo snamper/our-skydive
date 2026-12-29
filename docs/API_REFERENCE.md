@@ -145,7 +145,7 @@
 - `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻，支持 `keep_awake` 与 `webhook_url` 异步直推）
 - `GET/POST /api/v1/browser/bridge/net-watch` (`browser.bridge.net_watch_status` / `net_watch`) — 按需向指定标签页挂载只读 `MAIN` 世界 `fetch`/`XHR` 响应体旁路监听（刷新自动重挂，支持 `keep_awake` 防休眠、`challenge_url_patterns` 挑战告警与 `webhook_url` 异步服务传递）
 - `GET/DELETE /api/v1/browser/bridge/network` (`browser.bridge.network`) — 增量查询（`since_ts_ms`、`tab_id`、`watch_id`、`url_contains`、`limit`）或清空已旁路捕获的 HTTP 响应体有界缓冲（200 条上限）
-- `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（自动写入本机回环端口配置，CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
+- `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（二进制采用编译期 ChaCha20 密文内嵌，运行时内存解密导出高强度无 `eval` 混淆保护版并自动写入本机回环端口配置，CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
 
 ### 外部 AI 极速感知、SoM 一步操控、软打断、情景时间线与 Guide 悬浮引导（v0.6.22 新增/增强）
 - `POST /api/v1/agent/observe` — 单跳全量桌面感知（前景窗口 + 缩放 JPEG 截屏 + 可选 SoM/OCR + 增量系统通知 + 情景时间线 + Six-Clock 分阶段耗时 `timings_ms`）
