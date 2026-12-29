@@ -48,7 +48,7 @@ Follow these rules strictly when performing desktop automation, operations diagn
 - **Guide Overlay & Safety Guards**: `guide.show` (with `keep_until_cleared` & `tag`), `guide.clear`, `guide.undo`, `guide.hud` (zero-flicker Dynamic-Island status pill), `vision.som`, `guard.emergency_stop`, `guard.config.*`, `privacy.rules.*`
 - **Multimodal Media Capture, Audio Test & Camera**: `GET /api/v1/media/devices`, `POST /api/v1/media/audio/test` (`mic_check`/`speaker_tone`/`loopback_test`), `POST /api/v1/media/camera/snapshot` (single-shot auto-release), `POST /api/v1/media/record/start|stop` (pure-Rust MJPEG-AVI screen recorder, native 16kHz PCM WAV audio recorder, camera clip)
 - **Hardware Inventory & Peripheral I/O**: `GET /api/v1/devices/inventory`, `GET /api/v1/devices/serial/ports`, `POST /api/v1/devices/diff` (hotplug diff), `POST /api/v1/devices/serial/transact` (native Serial/UART UTF-8/Hex), `POST /api/v1/devices/socket/transact` (raw TCP/UDP peripheral I/O), `POST /api/v1/devices/system/control` (volume/mute/brightness)
-- **Flash Share, Multi-Machine Cluster & Utilities**: `/api/v1/files/{stream,share,pull,sync,fast-copy}`, `/api/v1/cluster/*`, `/api/v1/control/acl`, `/api/v1/utils/{ops,run,batch}` (2FA/hash/crypto/encoding), `/api/v1/sqlite/*`
+- **Flash Share, Multi-Machine Cluster & Utilities**: `/api/v1/files/{stream,share,pull,sync,fast-copy}`, `/api/v1/cluster/*` (default port `19100`, encrypted peer tokens & 8-way proxy concurrency limit), `/api/v1/control/acl`, `/api/v1/utils/{ops,run,batch}` (2FA/hash/crypto/encoding), `/api/v1/sqlite/*`
 - **Schedules, Access Key & Guard**: `schedule.*`, `auth.status`, `auth.grant_once`, `auth.key.status`, `auth.key.set`, `guard.status`, `guard.pause`, `events.recent`
 ```
 

@@ -4,6 +4,25 @@
 
 ---
 
+## [v0.6.24] - 2026-12-29
+
+### 凭据加密、流式低内存与性能/体验全面加固 / Credential Encryption, Streaming & Performance
+- **凭据静态加密与优雅停机超时兜底**：
+  - 通知渠道 `secret` 与集群 `peers.json` 中的远端节点 `token` 落盘默认采用本机绑定 AES-256-CBC 加密（`enc:v1:` 前缀），启动读取完全向后兼容旧明文配置，零停机平滑迁移；
+  - 优雅停机对 HTTP 与 gRPC 服务各增加 5 秒超时兜底，防止长连接/流式请求阻塞重启或热更新；`runtime.json` 改用原子临时文件替换写入，启动鉴权日志按实际开关准确展示。
+- **64 MiB 流式落盘降峰值内存与异步运行池隔离**：
+  - 插件在线下载安装与 `POST /api/v1/service/self-update/upload` 全面改为分块流式落盘与流式 SHA-256/Gzip 校验，告别 64 MiB 整包入 RAM 导致的内存尖峰；
+  - 原生共享库插件调用（`invoke_native`）迁入 `spawn_blocking` 隔离线程池，不再阻塞 Tokio 异步工作线程；HTTP 插件路径校验额外拦截 `%2e%2e`、`\` 与协议相对路径 `//`；
+  - 集群跨机代理（`cluster_routes`）增加最大 8 路并发信号量上限，避免扇出放大打满带宽。
+- **HTTP 连接池收口、轻量探活与 `/viewer` 体验加固**：
+  - 新增统一 HTTP 连接池模块 `http_pool`，直连分享拉取复用无代理客户端并补齐 30 秒读超时；
+  - `GET /api/v1/system/info` 改为按需刷新（仅查当前进程 PID 与核心内存/CPU 指标），彻底避免全量进程枚举开销；
+  - MJPEG 实时流缩放优化为预计算查找表（`sx_lut`/`sy_lut`）并强化宽高 `u16` 边界校验；
+  - `/viewer` 内置网页远控台所有接口调用全面接入 10 秒 `fetchWithTimeout` 超时保护，大文件上传改用 `FileReader` 避免调用栈溢出，命令参数支持引号解析；
+  - 统一 `transfer_routes` 与 `utils_routes` HTTP 错误码映射至 `DeskctlError::http_status()`（安全策略拦截统一返回 `403`）；SQLite `schedule_runs` 增补 `started_at` 索引；Python SDK 默认端口口径统一为 `19100`。
+
+---
+
 ## [v0.6.23] - 2026-12-29
 
 ### 安全加固、高分屏修复与通用浏览器桥接增强 / Security, HiDPI & Browser Bridge

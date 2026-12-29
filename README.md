@@ -456,7 +456,8 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ## 安全与使用提示
 
-- 本机使用时默认处于**无 Key 免密模式**开箱即用；如需防止本机其他程序或局域网随意调用，请运行 `our-skydive-daemon set-key --generate` 或通过 `--token` 一键开启全局单 Key 保护（内置防爆破冷却）。
+- 本机使用时默认处于**无 Key 免密模式**开箱即用；如需防止本机其他程序或局域网随意调用，请运行 `our-skydive-daemon set-key --generate` 或通过 `--token` 一键开启全局单 Key 保护（内置防爆破冷却与真实对端 IP ACL）。
+- 自 `v0.6.24` 起，本地落盘的通知渠道 `secret` 与集群节点 `token` 自动采用本机绑定 AES-256-CBC 静态加密存储（向后兼容旧明文），大包插件与热更新全程流式落盘校验，`/viewer` 远控台内置 10 秒请求超时保护。
 - 默认命令模式为 `readonly`（只读安全模式），请按实际需求切换至 `scoped` 或 `full`。
 - 本工具仅限用于本人合法授权设备上的运维、测试、家庭监护与自动化任务。
 

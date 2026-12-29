@@ -369,6 +369,7 @@ Connect to `ws://127.0.0.1:19100/ws` (`Authorization: Bearer your-secret` or `?t
 ## Security & Responsible Use
 
 - Always configure a strong `--token` secret; protect exposed ports behind firewalls or private tunnels.
+- Since `v0.6.24`, persisted notification channel `secret` and cluster peer `token` values are encrypted at rest with machine-bound AES-256-CBC (backward-compatible with legacy plaintext), large plugin/self-update uploads stream to disk with low peak RAM, and `/viewer` enforces 10-second request timeouts.
 - Command execution defaults to `readonly`; enable `scoped` or `full` only when required.
 - Use strictly on devices you own or are explicitly authorized to manage.
 
