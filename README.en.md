@@ -293,6 +293,19 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
   http://127.0.0.1:19100/api/v1/schedules
 ```
 
+### 7. Non-Debug Browser Bridge Passive API Sniffer & Security Hardening (v0.6.23)
+
+```bash
+# Attach on-demand passive fetch/XHR response capture to a browser tab (auto-reattaches on reload, zero debugging port)
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."]}' \
+  http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
+
+# Incrementally poll captured JSON/text responses
+curl -m 10 -H "Authorization: Bearer your-secret" \
+  "http://127.0.0.1:19100/api/v1/browser/bridge/network?watch_id=api-feed&limit=20"
+```
+
 ---
 
 ## Integrations

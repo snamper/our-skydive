@@ -371,6 +371,13 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
   -d '{"port":"COM3","baud_rate":9600,"tx_hex":"A0 01 01 A2","read_timeout_ms":800}' http://127.0.0.1:19100/api/v1/devices/serial/transact
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"protocol":"tcp","host":"192.168.3.50","port":9100,"tx_text":"HELLO PRINTER\n","read_response":false}' http://127.0.0.1:19100/api/v1/devices/socket/transact
+
+# 8. 非调试浏览器按需旁路抓接口响应体（net_watch / network，v0.6.23 新增，零调试端口）
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."]}' \
+  http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
+curl -m 10 -H "Authorization: Bearer your-secret" \
+  "http://127.0.0.1:19100/api/v1/browser/bridge/network?watch_id=api-feed&limit=20"
 ```
 
 ---

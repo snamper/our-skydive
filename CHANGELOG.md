@@ -4,6 +4,26 @@
 
 ---
 
+## [v0.6.23] - 2026-12-29
+
+### 安全加固、高分屏修复与通用浏览器桥接增强 / Security, HiDPI & Browser Bridge
+- **全协议安全护栏与防绕过加固（HTTP / WebSocket / gRPC / `/viewer`）**：
+  - 启用真实 TCP 对端连接信息 `ConnectInfo<SocketAddr>`：`auth` 防爆破、操控黑白名单（ACL）与托盘远控检测默认一律以真实对端 IP 为准（仅在显式设置 `OUR_SKYDIVE_TRUST_PROXY=1` 且对端为可信反代时采信转发头），彻底堵死伪造 `Host` / `X-Forwarded-For` 绕过；
+  - 防爆破限流表满 256 槽时改为精准淘汰最旧未封禁条目，绝不执行全表清空，防止高并发错 Key 驱逐已封禁攻击者；
+  - 统一 `Origin` 护栏并收紧 `CorsLayer`：拒绝不可信公网来源与无凭据 `Origin: null`（含无 Key 免密模式下带伪造 Header 的跨站绕过），放行本机、私有局域网与本地浏览器扩展来源；
+  - `/ws`、`/ws/browser-bridge` 与 gRPC 服务统一接入防爆破、Origin 校验与真实 IP 操控 ACL，gRPC 同步兼容 `x-api-key` metadata；
+  - 为 `/api/v1/files/{stream,share,pull}` 与分块上传 `/api/v1/files/transfer/init` 增加统一敏感凭据路径安全边界（可选环境变量 `OUR_SKYDIVE_FILE_ALLOWED_ROOTS` 开启根目录白名单），分块传输新增 32 GiB 硬上限；修复 `/viewer` 远控台错误提示 DOM XSS。
+- **WebSocket 并发限流与幂等缓存可靠性修复**：
+  - `/ws` 单连接在途并发上限 32、拒绝重复在途请求 `id`、关键控制/回包帧改短超时可靠发送与背压断连，杜绝静默丢回包；`/ws/browser-bridge` 事件处理并发上限 16 且断开时优雅关闭；
+  - 修复 `IdempotencyCache` 容量满时误驱逐仍在执行中的 `InProgress` 任务，并同步清理 `abort` 队列与刷新 `finish_ok` 顺序。
+- **Windows 高 DPI 缩放单窗口截屏修复**：
+  - 在 `POST /api/v1/capture/window` 路径引入线程级 RAII `SetThreadDpiAwarenessContext(PER_MONITOR_AWARE_V2)` 守卫，4K 150% 等高 DPI 缩放下按真实物理像素尺寸完整捕获 `PrintWindow`（彻底解决右下区域裁切），返回后立即恢复线程原上下文，零影响既有坐标系统；转码缩放/JPEG 前临时放宽中间 PNG 体积上限避免误截断。
+- **非调试 MV3 浏览器桥接新增通用旁路响应监听（`net_watch` / `network`）**：
+  - 新增 `GET/POST /api/v1/browser/bridge/net-watch` 与 `GET/DELETE /api/v1/browser/bridge/network`（RPC：`browser.bridge.net_watch` / `browser.bridge.network`）；
+  - 按需向指定标签页注入零阻塞只读 `MAIN` 世界 `net_sniffer.js`，旁路克隆匹配的 `fetch`/`XHR` 文本与 JSON 响应体（有界 200 条环、单条硬上限 256 KiB、支持 `since_ts_ms` 增量拉取与事件流推送），页面刷新自动重挂，支持可选挑战/登录跳转 URL 告警与指数退避重连。
+
+---
+
 ## [v0.6.22] - 2026-12-27
 
 ### 新增与优化 / Added & Improved
