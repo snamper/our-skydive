@@ -4,6 +4,24 @@
 
 ---
 
+## [v0.6.25] - 2026-12-29
+
+### 非调试浏览器管控总览、保活封装设置与服务传递闭环 / Browser Fleet Overview, Keep-Awake & Webhook Relay
+- **本机浏览器管控总览与风控调试巡检（零调试模式、零 `chrome.debugger`）**：
+  - 新增 `GET /api/v1/browser/bridge/overview`：一次查全本机已安装多少个浏览器、当前开启了几个浏览器（按浏览器聚合进程数与总内存 MiB）、是否误带 `--remote-debugging-port` / `--enable-automation` 等易触发风控的参数、扩展在线与保活标签页状态及当前封装设置；
+  - 新增 `GET/PUT /api/v1/browser/bridge/settings`：原子持久化 `default_keep_awake`、`keepalive_interval_secs`（10–55s）、`max_concurrent_watches`（1–64）、`forbid_debug_port_browsers`、`auto_reattach_on_reload` 及全机 `default_webhook_url` / 脱敏请求头，保存后即时同步下发至在线扩展。
+- **浏览器桥接事件/Webhook 异步服务传递闭环**：
+  - `POST /api/v1/browser/bridge/net-watch` 与 `/watch` 新增可选 `keep_awake`、`webhook_url` 与 `webhook_headers`（未显式指定时自动继承全局默认回调地址），捕获旁路响应、DOM 变动或挑战跳转告警时通过 8 路有界并发 + 5 秒短超时异步直推外部业务/RuleGo；
+  - 扩展上下线即时写入事件流（`browser.bridge.client_connected` / `client_disconnected`），支持 SSE/WS 过滤订阅。
+- **MV3 保活防休眠、回环导出配对与声明式结构化列表提取**：
+  - 活跃监听期间自动关闭目标标签页 `autoDiscardable` 防冻结，并按配置周期发送轻量心跳消除 MV3 Service Worker 30s 休眠空窗；`GET /api/v1/browser/bridge/tabs` 透出 `discarded` / `auto_discardable`；
+  - `POST /api/v1/browser/bridge/export` 自动提取当前监听端口生成 `ws://127.0.0.1:<port>/ws/browser-bridge` 回环配置；
+  - `POST /api/v1/browser/bridge/extract` 新增 `mode="structured"`（按声明式 `item_selector` + `fields` 在沙箱直接输出干净 JSON 列表）。
+- **`/viewer` 浏览器管控面板与官方 Python SDK 全套补齐**：
+  - `/viewer` 侧边栏新增「浏览器桥」总览与封装设置表单；Python SDK 补齐 17 个 `browser_bridge_*` 方法。
+
+---
+
 ## [v0.6.24] - 2026-12-29
 
 ### 凭据加密、流式低内存与性能/体验全面加固 / Credential Encryption, Streaming & Performance

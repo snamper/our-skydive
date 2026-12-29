@@ -372,12 +372,14 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
   -d '{"protocol":"tcp","host":"192.168.3.50","port":9100,"tx_text":"HELLO PRINTER\n","read_response":false}' http://127.0.0.1:19100/api/v1/devices/socket/transact
 
-# 8. 非调试浏览器按需旁路抓接口响应体（net_watch / network，v0.6.23 新增，零调试端口）
+# 8. 非调试浏览器管控总览、保活封装与旁路接口直推（v0.6.25 增强，绝对零调试端口防风控）
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/browser/bridge/overview
+curl -m 10 -X PUT -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"default_keep_awake":true,"keepalive_interval_secs":20,"max_concurrent_watches":16,"forbid_debug_port_browsers":true,"default_webhook_url":"http://127.0.0.1:19806/hook"}' \
+  http://127.0.0.1:19100/api/v1/browser/bridge/settings
 curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
-  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."]}' \
+  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."],"keep_awake":true}' \
   http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
-curl -m 10 -H "Authorization: Bearer your-secret" \
-  "http://127.0.0.1:19100/api/v1/browser/bridge/network?watch_id=api-feed&limit=20"
 ```
 
 ---

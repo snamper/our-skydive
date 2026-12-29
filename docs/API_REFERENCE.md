@@ -134,15 +134,17 @@
 ### 非调试模式轻量浏览器深度桥接（Browser Bridge, Manifest V3）
 - `GET /ws/browser-bridge` — 轻量 MV3 扩展本机安全 WebSocket 通道（非调试模式、零黄条、支持 Token 鉴权）
 - `GET /api/v1/browser/bridge/status` (`browser.bridge.status`) — 查询在线浏览器实例、生效屏蔽规则数、已捕媒体流与监听数
-- `GET /api/v1/browser/bridge/tabs` (`browser.bridge.tabs`) — 枚举在线浏览器全部标签页
-- `POST /api/v1/browser/bridge/extract` (`browser.bridge.extract`) — 按需提取完整渲染后 HTML 源码、正文、DOM、表格、链接、表单或音视频元素（支持后台标签页静默读取）
+- `GET /api/v1/browser/bridge/overview` — 一次查全本机已安装浏览器数、当前开启浏览器进程/内存、误开调试端口风控告警、扩展与标签页保活状态及封装设置
+- `GET/PUT /api/v1/browser/bridge/settings` — 查询/热更新持久化浏览器桥接封装策略（默认保活、心跳周期 10–55s、最大并发监听数、调试端口巡检开关、默认 Webhook 转发地址）
+- `GET /api/v1/browser/bridge/tabs` (`browser.bridge.tabs`) — 枚举在线浏览器全部标签页（含 `discarded` / `auto_discardable` 休眠状态）
+- `POST /api/v1/browser/bridge/extract` (`browser.bridge.extract`) — 按需提取完整渲染后 HTML 源码、正文、DOM、表格、链接、表单、音视频或 `mode="structured"` 声明式结构化列表（支持后台标签页静默读取）
 - `GET /api/v1/browser/bridge/media` (`browser.bridge.media`) — 查询只读旁路捕获的真实 `.m3u8`/`.mpd`/`.mp4`/`.flv` 媒体流地址（可选 `include_live_dom=true`）
 - `POST /api/v1/browser/bridge/action` (`browser.bridge.action`) — 无抢焦点页面远控 RPA（`click`/`fill`/`select`/`scroll`/`wait_for`/`open_tab`/`close_tab`/`navigate`/`mute_tab`/`pause_media`/`overlay_show`/`overlay_hide`/`hide_elements`/`clear_hidden`）
 - `GET/POST /api/v1/browser/bridge/rules` (`browser.bridge.rules.list` / `upsert`) / `DELETE /api/v1/browser/bridge/rules/{id}` (`delete`) — 四档持久化屏蔽与拦截展示规则（`url_block` / `url_redirect` / `page_overlay` / `hide_elements` / `keyword_filter`）
-- `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻）
-- `GET/POST /api/v1/browser/bridge/net-watch` (`browser.bridge.net_watch_status` / `net_watch`) — 按需向指定标签页挂载只读 `MAIN` 世界 `fetch`/`XHR` 响应体旁路监听（刷新自动重挂，支持 `url_patterns`、`methods`、`max_body_bytes` 与可选 `challenge_url_patterns` 跳转挑战告警）
+- `GET/POST /api/v1/browser/bridge/watch` (`browser.bridge.watch_status` / `watch`) — 按需挂载/卸载局部容器 `MutationObserver` 变动实时推送（默认不常驻，支持 `keep_awake` 与 `webhook_url` 异步直推）
+- `GET/POST /api/v1/browser/bridge/net-watch` (`browser.bridge.net_watch_status` / `net_watch`) — 按需向指定标签页挂载只读 `MAIN` 世界 `fetch`/`XHR` 响应体旁路监听（刷新自动重挂，支持 `keep_awake` 防休眠、`challenge_url_patterns` 挑战告警与 `webhook_url` 异步服务传递）
 - `GET/DELETE /api/v1/browser/bridge/network` (`browser.bridge.network`) — 增量查询（`since_ts_ms`、`tab_id`、`watch_id`、`url_contains`、`limit`）或清空已旁路捕获的 HTTP 响应体有界缓冲（200 条上限）
-- `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
+- `POST /api/v1/browser/bridge/export` (`browser.bridge.export`) — 一键导出内嵌的非调试 MV3 轻量扩展目录（自动写入本机回环端口配置，CLI 等效：`our-skydive-daemon export-extension --out <DIR>`）
 
 ### 外部 AI 极速感知、SoM 一步操控、软打断、情景时间线与 Guide 悬浮引导（v0.6.22 新增/增强）
 - `POST /api/v1/agent/observe` — 单跳全量桌面感知（前景窗口 + 缩放 JPEG 截屏 + 可选 SoM/OCR + 增量系统通知 + 情景时间线 + Six-Clock 分阶段耗时 `timings_ms`）

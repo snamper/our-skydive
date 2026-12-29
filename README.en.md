@@ -293,17 +293,21 @@ curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
   http://127.0.0.1:19100/api/v1/schedules
 ```
 
-### 7. Non-Debug Browser Bridge Passive API Sniffer & Security Hardening (v0.6.23)
+### 7. Non-Debug Browser Fleet Overview, Keep-Awake Settings & Webhook Relay (v0.6.25, Zero Debugging Port)
 
 ```bash
-# Attach on-demand passive fetch/XHR response capture to a browser tab (auto-reattaches on reload, zero debugging port)
-curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
-  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."]}' \
-  http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
+# Inspect installed browsers, running processes/RAM, accidental debug-port risk, and keep-awake status in one call
+curl -m 10 -H "Authorization: Bearer your-secret" http://127.0.0.1:19100/api/v1/browser/bridge/overview
 
-# Incrementally poll captured JSON/text responses
-curl -m 10 -H "Authorization: Bearer your-secret" \
-  "http://127.0.0.1:19100/api/v1/browser/bridge/network?watch_id=api-feed&limit=20"
+# Configure persistent keep-awake policy & default Webhook relay (pushed live to extensions)
+curl -m 10 -X PUT -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"default_keep_awake":true,"keepalive_interval_secs":20,"max_concurrent_watches":16,"forbid_debug_port_browsers":true,"default_webhook_url":"http://127.0.0.1:19806/hook"}' \
+  http://127.0.0.1:19100/api/v1/browser/bridge/settings
+
+# Attach on-demand passive fetch/XHR response capture with keep-awake & async Webhook push
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"enabled":true,"watch_id":"api-feed","url_patterns":["/api/"],"challenge_url_patterns":["login."],"keep_awake":true}' \
+  http://127.0.0.1:19100/api/v1/browser/bridge/net-watch
 ```
 
 ---
