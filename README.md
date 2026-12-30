@@ -2,9 +2,9 @@
 
 # Our-Skydive
 
-**轻量级、跨平台无头 Computer Use 与通用主机桌面控制服务**
+**轻量级、跨平台无头 Computer Use、群控多机协同与热插拔多插件控制服务**
 
-Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · HTTP / WebSocket / gRPC / MCP 四协议合一
+Headless Computer Use · Fleet Control & Multi-Machine Orchestration · Hot-Reload Plugin Ecosystem · HTTP / WebSocket / gRPC / MCP 四协议合一
 
 **简体中文** · [English](README.en.md)
 
@@ -14,7 +14,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 [![QQ Group](https://img.shields.io/badge/QQ%E6%B2%9F%E9%80%9A%E7%BE%A4-1138470143-12b7f5?style=flat-square)](#沟通交流群)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[定位亮点](#为什么选择-our-skydive) · [典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [curl 示例](#curl-调用示例) · [AI 提示词](docs/AI_PROMPT.md) · [更新日志](CHANGELOG.md) · [沟通群](#沟通交流群)
+[定位亮点](#为什么选择-our-skydive) · [典型场景](#典型应用场景) · [功能模块](#核心功能模块) · [版本下载](#下载与选型) · [curl 示例](#curl-调用示例) · [插件开发标准](docs/PLUGIN_STANDARD.md) · [AI 提示词](docs/AI_PROMPT.md) · [更新日志](CHANGELOG.md) · [沟通群](#沟通交流群)
 
 <br />
 
@@ -26,7 +26,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 
 ## 简介
 
-**Our-Skydive** 是一款面向 **AI Agent（Computer Use）、桌面自动化（RPA）、IM 客户端协同、日常与远程运维及家庭数字守护** 的跨平台无头电脑控制执行服务（Headless Computer Use Gateway）。
+**Our-Skydive** 是一款面向 **AI Agent（Computer Use）、多机群控与协同任务调度、热插拔多插件扩展、桌面自动化（RPA）、IM 客户端协同、日常与远程运维及家庭数字守护** 的跨平台无头电脑控制执行服务（Headless Computer Use & Fleet Orchestration Gateway）。
 
 受到 **Skydive / Open-Skydive / Freefall** 等新一代桌面智能操控理念启发，**Our-Skydive** 将「不抢人工鼠标的后台操控（Background Control）」「人工优先即时接管（Human-in-the-Loop Override）」「模型无关（BYOM / Model-Agnostic）」进一步演进为 **零界面、极低占用、可被任意 AI 客户端与业务系统直接调用的跨平台执行服务**。
 
@@ -42,13 +42,23 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | **接入方式与模型（BYOM）** | 多为内置交互面板，主要服务特定 AI 对话流 | **完全模型无关**，同时提供 **HTTP / WebSocket / SSE / MJPEG 实时流 / gRPC / MCP（38 工具）+ OpenAI/Gemini Tool Schema 导出**，任意大模型（Claude / GPT / Gemini / DeepSeek / Ollama）与 Python / Go / Java / 网页 / curl 均可直连 |
 | **人工优先与后台控制** | 支持人工打断与部分后台控制 | 优先无干扰后台交互与后台截屏，检测到人工移动鼠标或按键自动退让，支持幂等键防误重复点击 |
 | **平台覆盖** | 多以 macOS 为主，部分依赖本地运行环境 | **全平台原生单文件**覆盖 Windows（x64/ARM64）、macOS（Apple Silicon/Intel/Universal）、Linux（x64/ARM64） |
+| **多机群控与协同任务引擎** | 局限于单机操控 | **内置零依赖轻量集群协同底座**：支持一控多透明代理、多机并发同步扇出、剪贴板/大文件批量分发、被控端托盘联机提示，以及异步持久化**多机协同任务调度**（分片并行 Map-Reduce、智能负载路由、自动避让人工接管节点、故障自动转移、断点续跑与终态跨机回调） |
+| **热插拔多插件生态** | 难以按需扩展新能力 | **核心极致轻量不膨胀**：支持 **HTTP / 原生动态库 C-ABI v2 / 独立进程 Sidecar** 三大插件形态、**Arc + Shadow Copy 无锁热重载**、业务配置热更新脱敏与集群免重启批量下发（如 EasyTier 异地虚拟组网、多出口代理测活、内存诊断等全部独立按需装卸） |
 | **运维与扩展生态** | 聚焦对话式桌面操作 | 内置 **硬件/GPU/DNS/端口巡检、快速文件检索、日志读取、定时任务排程、找图/找色/文字识别、Bark/企微/飞书/Webhook 通知中心** 一站式闭环 |
 
 ---
 
 ## 典型应用场景
 
-### 1. 多 IM 桌面客户端自动化控制与消息协作
+### 1. 群控、多机协同任务与热插拔多插件生态
+
+一台主控即可统一调度多台 Windows / macOS / Linux 电脑（直连 / 局域网发现 / 跨网段反向中继 / EasyTier 虚拟网），同时坚持**主核心极致轻量零膨胀**，把重型或行业专有能力全部以 C-ABI v2 动态库、独立进程 Sidecar 或 HTTP 反代插件形式按需热插拔。
+
+<div align="center">
+  <img src="assets/cluster-plugins.jpg" alt="Our-Skydive 群控、多机协同与热插拔多插件生态" width="96%" />
+</div>
+
+### 2. 多 IM 桌面客户端自动化控制与消息协作
 
 支持对 **微信、企业微信、飞书、钉钉、QQ、Telegram、Slack** 等主流桌面 IM 客户端进行窗口定位、界面交互、无干扰后台截屏、红点/异常弹窗监测与定时任务编排；检测到人工操作鼠标键盘时自动暂停避让，实现人机无冲突协作。
 
@@ -56,14 +66,14 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
   <img src="assets/im-automation.jpg" alt="多 IM 桌面客户端统一控制与协作" width="96%" />
 </div>
 
-### 2. 日常运维与远程运维系统对接
+### 3. 日常运维与远程运维系统对接
 
 可直接对接企业现有运维平台、监控大盘、工单系统或跳板机，无需部署臃肿代理：
 - 统一采集 **CPU、内存、显卡、磁盘、网卡、系统代理、监听端口与进程** 状态；
 - 支持 **一键刷新 DNS、TCP 连通性探测、查看大日志尾部、释放高占用进程内存、安全重启/结束异常进程、枚举系统服务**；
 - 按安全级别受控执行日常排障命令，并支持定时自动巡检与异常告警通知。
 
-### 3. 更多高频实战场景
+### 4. 更多高频实战场景
 
 <div align="center">
   <img src="assets/use-cases.jpg" alt="our-skydive 典型应用场景" width="96%" />
@@ -74,7 +84,8 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | **生活化家庭监管与数字守护** | 面向儿童/学生浏览器上网与网课看护、防沉迷游戏/短视频时长提醒、居家老人电脑远程看护与协助；配合外部审核或定时巡检，发现异常页面、陌生弹窗或超时用机时即时向家长/子女 **Bark / 企微 / 飞书 / Webhook** 推送提醒，并可按需执行窗口或进程管控 |
 | **AI Agent 数字员工（MCP 直连）** | 让各类 AI 客户端与大模型直接“看屏幕、读文字、找按钮、操作桌面、查主机状态”，完成跨软件端到端任务 |
 | **异常画面监测与多渠道告警闭环** | 结合后台截屏、模板找图、颜色监测、自定义图库比对与文字识别，发现报错弹窗、掉线、红点或关键词时秒级推送至 **Bark / 企业微信群 / 飞书群 / Webhook** |
-| **无人值守机房 / 工作室多机集控** | 开启防休眠保活、批量巡检多台 Windows / macOS / Linux 主机、统一下发定时任务与单次持久化授权管理 |
+| **无人值守机房 / 工作室多机群控与协同计算** | 一台主控管 N 台 Windows / macOS / Linux 节点（直连 / 局域网发现 / 跨网段反向中继 / EasyTier 虚拟网）：同步扇出指令、批量分片并行分发任务（快机多干、故障节点自动转移、自动避开人工办公电脑）、分批滚动热更新与全集群插件免重启热装 |
+| **模块化插件按需扩展（零主程序膨胀）** | 坚持轻核心设计：需要异地虚拟组网就热装 EasyTier 插件、需要多出口测活就热装代理插件、需要底层分析就热装原生动态库或独立进程 Sidecar，随时热改配置、无锁热重载与彻底卸载清理 |
 | **桌面软件 RPA 与业务运营** | 面向 ERP、CRM、财务软件、电商后台及各类办公客户端的定时同步、表单录入、批量导出与状态巡检 |
 | **跨平台客户端自动化测试与 UI 回归** | 自动拉起被测应用、等待界面控件状态变化、执行操作序列、截屏留证并核验界面文字与坐标 |
 | **研发与个人效率增强** | 跨平台快速检索海量代码与文档、一键排查本地端口冲突与代理异常、日志跟踪与剪贴板协同 |
@@ -89,8 +100,8 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 | **Guide 透明穿透引导与安全护栏** | Windows / macOS 双端原生鼠标穿透悬浮标注 + `/viewer` 矢量叠画（10 种图形、常驻 `keep_until_cleared`、`undo` 撤回、零闪烁灵动岛状态条 `guide/hud`、`dry_run` 演练不落地与高危倒计时）；支持**双击 `Esc` 急停**、**私密窗口黑白名单自动打码**与**来源+动作 ACL 黑白名单** |
 | **全模态多媒体采集、摄像头与试音** | 枚举麦克风/扬声器/摄像头/显示器；**麦克风电平试音（RMS/Peak/静音/削波/20段波形诊断）与扬声器双音测试**；**摄像头单帧抓拍（拍完即释放灭灯）**；**纯 Rust 零依赖轻量录屏（标准 MJPEG-AVI）**与**原生 PCM WAV 录音**（严格有界、停服自动刷盘、可流式下载与取件码分享） |
 | **硬件外设检测与周边设备通信** | 全面盘点 **USB / 蓝牙 / 串口(COM) / 摄像头 / 声卡 / 打印机 / HID / 电池** 与**热插拔变动 Diff**；内置**原生串口短事务收发（UTF-8/Hex，用完即关 COM 口）**、**周边硬件原始 TCP/UDP 报文通信**（小票打印机 9100 / Modbus-TCP / 网络继电器 / UDP 发现）及系统音量/亮度控制 |
-| **多机集群、大文件闪传与网页远控** | 内置零依赖网页远控台 `GET /viewer`、TCP 端口转发与反向中继；支持**多机一控多代理/同步扇出/跨机流水线/分批热更新**；新增 **64 KiB 大文件 Range 流式下载、取件码临时闪传分享（`/share/{code}`）、免配集群断点拉取与目录增量同步** |
-| **通用日常工具、热插拔插件与 SQLite 只读池** | 统一传参日常工具箱（**2FA TOTP/HOTP**、哈希/HMAC、AES 加解密、JWT、Gzip、正则、Diff）；支持远程下载安装的**热插拔轻量插件与本地 HTTP 反代**；通用明文/加密 SQLite 只读连接池与增量监控 |
+| **群控、多机协同任务引擎与大文件闪传** | 内置零依赖网页远控台 `GET /viewer`、TCP 端口转发与反向中继；支持**多机一控多透明代理、同步扇出、跨机剪贴板/文件同步、分批滚动更新与被控托盘联机提示**；`v0.6.28` 新增**异步持久化多机协同任务引擎（`/api/v1/cluster/tasks` + `/nodes/health`）**：支持 `fanout_shards` 动态分片并行、`single_routed` 主备故障转移、`pipeline` 异步跨机接力、按负载/延迟/轮询路由、默认避开人工接管节点、幂等防重、失败分片 `/retry` 续跑与终态 `on_complete` 跨机回调 |
+| **多插件体系（无锁热重载 + Sidecar）与工具箱** | **主核心零膨胀设计**：支持 **`http` / `native_lib`（C-ABI v2+v1） / `process`（`oneshot` JSON-over-stdio + `daemon` 常驻 Sidecar）**三大插件形态；提供 **`Arc` + Shadow Copy 无锁热重载（`/reload`）**、业务配置热改脱敏（`/config`）、实时状态与自描述 `manifest`（`/status`）、原生输出 `256KiB→4MiB` 自动扩容、内网 `data_base64` 离线热装与透明反代；内置统一日常工具箱（2FA/哈希/AES/JWT/Gzip）与只读 SQLite 池 |
 | **系统、内存回收与磁盘** | 硬件/GPU/磁盘快照、**批量安全内存回收（不杀进程不掉线）**、**秒级大文件定位与白名单过期临时/日志清理**、内置定期健康巡检汇报 |
 | **网络、DNS 优选、旁路溯源与防火墙** | 网卡/代理/端口查看、多组 DNS 并发测速优选与一键设置、**纯旁路进程级异常外连溯源（精确到 exe 路径/命令行/父进程 + DNS 域名反关联）**、实时上下行网速、异常外连/篡改实时告警与**系统原生防火墙托管** |
 | **窗口、虚拟桌面与防黑屏适配** | 窗口枚举与**统一窗口控制**（免查 `hwnd` 直接按软件名/标题激活靠前、最大化/最小化/还原、置顶、居中、左右分屏）、**统一虚拟桌面控制**（打开视图/新建/切换/关闭/查窗口归属）、黑屏唤醒、防息屏休眠与跨分辨率坐标自动换算 |
@@ -386,6 +397,41 @@ curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: appl
   "http://127.0.0.1:19100/api/v1/browser/bridge/capture?raw=true"
 ```
 
+### 9. 群控、多机协同任务调度与热插拔多插件（v0.6.28 新增）
+
+```bash
+# 1. 探测集群全部节点实时健康画像（在线态、RTT、版本、人工接管暂停态与协同并发负载）
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/cluster/nodes/health?tags=worker"
+
+# 2. 提交异步分片协同任务（动态负载均衡 + 节点失败自动故障转移 + 自动避开人工办公电脑 + 完成跨机回调）
+curl -m 15 -X POST -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{
+    "name": "批量协同计算",
+    "idempotency_key": "batch-20261230-01",
+    "mode": "fanout_shards",
+    "routing_policy": "least_loaded",
+    "tags": ["worker"],
+    "max_concurrency_per_node": 2,
+    "failover": true,
+    "method": "POST",
+    "path": "/api/v1/utils/run",
+    "body": {"op": "hash.digest", "params": {"algorithm": "sha256", "text": "{{item.text}}"}},
+    "items": [{"id": "s1", "text": "hello"}, {"id": "s2", "text": "world"}]
+  }' \
+  "http://127.0.0.1:19100/api/v1/cluster/tasks?wait_ms=5000"
+
+# 3. 失败分片一键断点续跑 / 优雅取消运行中任务
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/cluster/tasks/<task_id>/retry?wait_ms=5000"
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/cluster/tasks/<task_id>/cancel"
+
+# 4. 热插拔多插件：查询实时状态/manifest、热改配置并触发无锁热重载、托管常驻进程 Sidecar 启停
+curl -m 10 -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/plugins/<id>/status"
+curl -m 10 -X PUT -H "Authorization: Bearer your-secret" -H "Content-Type: application/json" \
+  -d '{"config":{"timeout_ms":6000},"merge":true,"reload":true}' \
+  "http://127.0.0.1:19100/api/v1/plugins/<id>/config"
+curl -m 10 -X POST -H "Authorization: Bearer your-secret" "http://127.0.0.1:19100/api/v1/plugins/<id>/reload"
+```
+
 ---
 
 ## 接入方式
@@ -456,6 +502,7 @@ print(cli.vision_ocr({"kind": "region"}, contains_text="异常", notify_on_match
 
 ## 文档与版本记录
 
+- 插件开发统一标准与工程规范（C-ABI v2 / Sidecar / 无锁热重载 / CI 发包）：[docs/PLUGIN_STANDARD.md](docs/PLUGIN_STANDARD.md)
 - AI Agent 操作提示词模板（开箱即用）：[docs/AI_PROMPT.md](docs/AI_PROMPT.md)
 - 完整接口与错误码手册：[docs/API_REFERENCE.md](docs/API_REFERENCE.md)
 - 全部发行包与版本日志：[GitHub Releases](https://github.com/snamper/our-skydive/releases)

@@ -2,9 +2,9 @@
 
 # Our-Skydive
 
-**Lightweight Cross-Platform Headless Computer Use & Desktop Control Gateway**
+**Lightweight Cross-Platform Headless Computer Use, Fleet Orchestration & Hot-Reload Plugin Gateway**
 
-Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · HTTP / WebSocket / gRPC / MCP
+Headless Computer Use · Multi-Machine Fleet Control & Collaborative Tasks · Modular Hot-Reload Plugins · HTTP / WebSocket / gRPC / MCP
 
 [简体中文](README.md) · **English**
 
@@ -14,7 +14,7 @@ Headless Computer Use · Model-Agnostic (BYOM) · Background Desktop Control · 
 [![QQ Group](https://img.shields.io/badge/QQ%20Group-1138470143-12b7f5?style=flat-square)](#community)
 [![License](https://img.shields.io/github/license/snamper/our-skydive?style=flat-square)](LICENSE)
 
-[Why Our-Skydive](#why-our-skydive) · [Use Cases](#use-cases) · [Features](#core-modules) · [Downloads](#downloads) · [curl Examples](#curl-examples) · [AI Prompt](docs/AI_PROMPT.en.md) · [Changelog](CHANGELOG.md) · [Community](#community)
+[Why Our-Skydive](#why-our-skydive) · [Use Cases](#use-cases) · [Features](#core-modules) · [Downloads](#downloads) · [curl Examples](#curl-examples) · [Plugin Standard](docs/PLUGIN_STANDARD.md) · [AI Prompt](docs/AI_PROMPT.en.md) · [Changelog](CHANGELOG.md) · [Community](#community)
 
 <br />
 
@@ -42,13 +42,23 @@ Inspired by next-generation desktop computer-use projects such as **Skydive**, *
 | **Models & Integration (BYOM)** | Built-in panel primarily tied to interactive AI chats | **100% model-agnostic** — exposes **HTTP REST / WebSocket / SSE / Live MJPEG / gRPC / MCP (38 tools) + OpenAI/Gemini Tool Schema export** for Claude, GPT, Gemini, DeepSeek, Ollama, Web UIs, Python, Go, Java, or `curl` |
 | **Human-First Safety** | Supports manual interruption & basic background actions | Prioritizes non-intrusive background actions & background capture, automatically yields on physical mouse/keyboard input, and supports idempotency keys to prevent duplicate clicks |
 | **Platform Coverage** | Primarily macOS-first or runtime-dependent | **Native single binary** across Windows (x64/ARM64), macOS (Apple Silicon/Intel/Universal), and Linux (x64/ARM64) |
+| **Multi-Machine Fleet Control & Collaborative Tasks** | Single-host only | **Built-in zero-dependency cluster orchestration**: one-to-many transparent proxy, broadcast fan-out, rolling updates, and persistent async collaborative task scheduling (`fanout_shards` Map-Reduce, `single_routed` failover, `pipeline` workflows, least-loaded routing, auto-avoid human-paused hosts, shard `/retry`, and `on_complete` callbacks) |
+| **Hot-Reload Modular Plugins** | Monolithic or hard to extend | **Ultra-lean core**: supports **`http`**, **`native_lib` (C-ABI v2+v1)**, and **`process` (oneshot JSON-over-stdio & managed daemon Sidecars)** with lock-free **Arc + Shadow Copy hot-reload**, masked persistent config patching, self-describing manifests, and zero-restart fleet rollouts |
 | **Ops & Alerting Ecosystem** | Focused on conversational desktop tasks | Built-in **hardware/GPU/DNS/port diagnostics, instant file search, log tailing, scheduled workflows, image/color matching, OCR, and Bark / WeCom / Feishu / Webhook notifications** |
 
 ---
 
 ## Use Cases
 
-### 1. Multi-IM Desktop Automation & Collaboration
+### 1. Fleet Control, Multi-Machine Collaborative Tasks & Hot-Reload Plugins
+
+Orchestrate fleets of Windows, macOS, and Linux machines from one gateway (direct LAN, auto-discovery, reverse relay, or EasyTier mesh) while keeping the **core binary ultra-lean** — extend on demand with lock-free hot-reload C-ABI v2 plugins, process-isolated Sidecars, and HTTP reverse proxies.
+
+<div align="center">
+  <img src="assets/cluster-plugins.jpg" alt="Our-Skydive Fleet Orchestration & Hot-Reload Plugin Ecosystem" width="96%" />
+</div>
+
+### 2. Multi-IM Desktop Automation & Collaboration
 
 Control and monitor major desktop messaging apps including **WeChat, WeCom, Feishu / Lark, DingTalk, QQ, Telegram, and Slack** — locate windows, interact without hijacking the user's cursor, capture windows in the background, watch unread indicators or popups, and yield immediately whenever a human steps in.
 
@@ -56,13 +66,13 @@ Control and monitor major desktop messaging apps including **WeChat, WeCom, Feis
   <img src="assets/im-automation.jpg" alt="Multi-IM Desktop Automation & Collaboration" width="96%" />
 </div>
 
-### 2. Daily Operations & Remote Ops Integration
+### 3. Daily Operations & Remote Ops Integration
 
 Plug directly into existing monitoring dashboards, ticketing systems, bastion hosts, or ops automation pipelines without deploying heavy agents:
 - Inspect **CPU, memory, GPU, disk, network interfaces, system proxy, listening ports, and processes** from a unified API;
 - **Flush DNS, run TCP connectivity checks, read large log tails, trim high-memory processes, safely terminate stuck processes, list system services**, and run controlled troubleshooting commands on demand or on a schedule.
 
-### 3. More Real-World Scenarios
+### 4. More Real-World Scenarios
 
 <div align="center">
   <img src="assets/use-cases.jpg" alt="Our-Skydive Real-World Use Cases" width="96%" />
@@ -88,8 +98,8 @@ Plug directly into existing monitoring dashboards, ticketing systems, bastion ho
 | **Transparent Guide Overlay & Safety Guards** | Native click-through Windows/macOS desktop overlay + `/viewer` vector sync (10 shapes, persistent `keep_until_cleared`, `undo`, zero-flicker `guide/hud` Dynamic-Island pill, `dry_run` preview, irreversible countdown); **double-Esc emergency stop**, **privacy window redaction**, and **origin/action ACL** |
 | **Multimodal Media Capture, Camera & Audio Test** | Enumerate mics, speakers, cameras & displays; **mic level check (RMS/Peak/silent/clipping/20-bar waveform) & speaker chime test**; **single-shot camera snapshot** (immediately closes handle); **zero-dependency pure-Rust MJPEG-AVI screen recorder** & **native 16kHz PCM WAV audio recorder** with bounded caps |
 | **Hardware Inventory & Peripheral I/O** | Full **USB / Bluetooth / Serial (COM) / Camera / Audio / Printer / HID / Battery** inventory & **hotplug diff**; **native Serial/UART short transactions (UTF-8 / Hex)**, **raw TCP/UDP peripheral I/O** (thermal printers, Modbus-TCP, network relays, UDP discovery), and system volume/brightness control |
-| **Multi-Machine Cluster, Flash Share & Web Viewer** | Built-in zero-dep `/viewer` web remote console, TCP forward & reverse relay; **cluster proxy, broadcast, workflows, rolling updates**; **64 KiB Range streaming download, one-time share codes (`/share/{code}`), cluster-free file pull & incremental directory sync** |
-| **Utilities, Hot-Plug Plugins & Read-Only SQLite Pool** | Unified utility hub (**2FA TOTP/HOTP**, hash/HMAC, AES, JWT, Gzip, regex, diff); remote-installable **hot-plug plugins & local HTTP reverse proxy**; unified read-only plain/encrypted SQLite pool & change watch |
+| **Multi-Machine Fleet Control, Collaborative Tasks & Flash Share** | Built-in `/viewer` console, TCP forward & reverse relay; **cluster proxy, broadcast, rolling updates**; **`v0.6.28` async persistent collaborative task engine (`/api/v1/cluster/tasks` + `/nodes/health`)** with `fanout_shards` dynamic load balancing, `single_routed` failover, `pipeline` async workflows, human-paused node avoidance, `/retry` resume & `on_complete` cross-node callbacks; **64 KiB Range downloads & share codes (`/share/{code}`)** |
+| **Hot-Reload Multi-Plugin Runtime (C-ABI v2 & Sidecars) & Utilities** | **Zero core bloat**: supports **`http` / `native_lib` (C-ABI v2+v1) / `process` (`oneshot` & `daemon` Sidecar)** plugins with **Arc + Shadow Copy lock-free `/reload`**, masked persistent `/config` hot-patching, `/status` self-describing `manifest`, auto-growing `256KiB→4MiB` native buffers, offline `data_base64` install & HTTP reverse proxy; plus built-in 2FA/crypto/hash utilities and read-only SQLite pool |
 | **System, Memory Reclaim & Disk** | Hardware/GPU/disk snapshots, **safe batch memory reclaim (no process killing)**, **rapid large-file/folder analyzer & allowlisted temp cleanup**, and built-in scheduled health summaries |
 | **Network, Passive Monitor & Firewall** | Interfaces, DNS benchmark & one-click switching, **zero-driver passive outbound connection attribution (PID, exe path, cmdline, parent, DNS domain correlation)**, live bandwidth rates, anomaly watch alerts, and **managed OS firewall rules** |
 | **Windows, Virtual Desktops & Display** | Window enumeration & **unified window control** (direct by process/title without hwnd: bring-to-front, maximize/minimize/restore, topmost, center, snap left/right), **unified virtual desktop control** (open view, create, switch, safe close, window-desktop lookup), anti-blackscreen wake, and cross-resolution coord mapping |

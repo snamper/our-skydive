@@ -48,7 +48,8 @@
 - **Guide 悬浮引导与安全护栏**：`guide.show`（支持 `keep_until_cleared` 常驻与 `tag` 分组）、`guide.clear`、`guide.undo`、`guide.hud`（零闪烁悬浮字幕状态条）、`vision.som`、`guard.emergency_stop`、`guard.config.*`、`privacy.rules.*`
 - **全模态多媒体采集、试音与摄像头**：`GET /api/v1/media/devices`、`POST /api/v1/media/audio/test`（`mic_check`/`speaker_tone`/`loopback_test`）、`POST /api/v1/media/camera/snapshot`（拍完即灭灯）、`POST /api/v1/media/record/start|stop`（零依赖 MJPEG-AVI 录屏、原生 16kHz PCM WAV 录音、摄像头录像）
 - **硬件外设检测与周边设备通信**：`GET /api/v1/devices/inventory`、`GET /api/v1/devices/serial/ports`、`POST /api/v1/devices/diff`（热插拔变动）、`POST /api/v1/devices/serial/transact`（原生串口 UTF-8/Hex 收发）、`POST /api/v1/devices/socket/transact`（周边硬件原始 TCP/UDP 报文）、`POST /api/v1/devices/system/control`（音量/静音/亮度）
-- **闪传分享、多机集群与通用工具箱**：`/api/v1/files/{stream,share,pull,sync,fast-copy}`、`/api/v1/cluster/*`（默认端口 `19100`，凭据加密落盘与 8 路并发限流）、`/api/v1/control/acl`、`/api/v1/utils/{ops,run,batch}`（2FA/加密/哈希/编解码）、`/api/v1/sqlite/*`
+- **群控、多机协同任务与闪传分享**：`/api/v1/files/{stream,share,pull,sync,fast-copy}`、`/api/v1/cluster/{nodes,nodes/health,peers,proxy,broadcast,sync,transfer,workflow,rollout,tasks}`（默认端口 `19100`，支持节点健康与人工暂停画像、`fanout_shards` 动态分片并发、`single_routed` 故障转移、`pipeline` 异步接力、失败分片 `/retry` 与终态 `on_complete` 回调）、`/api/v1/control/acl`
+- **多插件体系（无锁热重载 + Sidecar）与工具箱**：`/api/v1/plugins`、`/{id}/{invoke,reload,status,config,start,stop,unload,uninstall,proxy}`（支持 `http` / `native_lib` C-ABI v2 / `process` 独立进程 Sidecar）、`/api/v1/utils/{ops,run,batch}`（2FA/加密/哈希/编解码）、`/api/v1/sqlite/*`
 - **定时排程、访问 Key 与护栏**：`schedule.*`、`auth.status`、`auth.grant_once`、`auth.key.status`、`auth.key.set`、`guard.status`、`guard.pause`、`events.recent`
 ```
 

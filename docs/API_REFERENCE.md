@@ -174,9 +174,10 @@
 - `POST /api/v1/files/share` / `GET /shares` / `DELETE /share/{code}` / `GET/HEAD /share/{code}` — 局域网取件码免鉴权临时闪传分享
 - `POST /api/v1/files/pull` / `POST /api/v1/files/sync` — 免配集群直连节点断点拉取单文件与目录增量同步
 - `POST /api/v1/files/fast-copy` / `/manifest` / `/transfer/*` — 本机高速并行复制与跨机分块续传（统一安全边界与 32 GiB 硬上限，敏感路径拦截统一返回 `403`）
-- `GET/POST/DELETE /api/v1/cluster/*` & `GET/PUT /api/v1/control/acl` — 多机一控多代理（最多 8 路并发防放大、节点 `token` 本地加密落盘）、并发扇出、协同流水线、集群滚动更新与真实 IP 操控黑白名单
+- `GET/POST/DELETE /api/v1/cluster/*` & `GET/PUT /api/v1/control/acl` — 多机群控一控多代理（最多 8 路并发防放大、节点 `token` 本地加密落盘）、并发扇出、跨机同步、协同流水线、集群滚动更新与真实 IP 操控黑白名单
+- `GET /api/v1/cluster/nodes/health` & `POST/GET /api/v1/cluster/tasks` & `GET/DELETE /api/v1/cluster/tasks/{task_id}` & `POST /api/v1/cluster/tasks/{task_id}/{cancel,retry}` — **v0.6.28 异步持久化多机协同任务引擎**（节点健康/RTT/人工暂停画像、`fanout_shards` 动态分片并发、`single_routed` 主备故障转移、`pipeline` 异步跨机接力、幂等防重、失败分片续跑与终态跨机回调）
 - `GET /api/v1/utils/ops` / `POST /api/v1/utils/run` / `/batch` — 通用日常处理函数（2FA TOTP/HOTP、哈希/HMAC、AES、JWT、Gzip、正则、JSON、Diff）
-- `POST /api/v1/sqlite/{inspect,query,batch-poll,export,watch}` & `GET/POST /api/v1/plugins/*` — 明文/加密 SQLite 只读池与热插拔插件/本地 HTTP 反代（流式安装低内存 + 原生插件异步线程池隔离）
+- `POST /api/v1/sqlite/{inspect,query,batch-poll,export,watch}` & `GET/POST /api/v1/plugins/*` & `POST /api/v1/plugins/{id}/{invoke,reload,start,stop,unload,uninstall}` & `GET /api/v1/plugins/{id}/status` & `GET/PUT /api/v1/plugins/{id}/config` — 明文/加密 SQLite 只读池与 **v0.6.28 多形态热插拔插件（`http` / `native_lib` C-ABI v2 / `process` 独立进程 Sidecar，支持无锁热重载、自描述 manifest、业务配置热改脱敏、离线 Base64 直传安装与本地 HTTP 反代）**；详见 [插件开发统一标准](PLUGIN_STANDARD.md)
 - `GET /api/v1/service/update-check` / `POST /api/v1/service/self-update` / `/self-update/upload` — 在线 GitHub 与离线内网流式一键热更新（5 秒优雅停机兜底）
 
 ---

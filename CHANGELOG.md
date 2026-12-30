@@ -4,6 +4,24 @@
 
 ---
 
+## [v0.6.28] - 2026-12-30
+
+### 底层多机协同任务引擎与插件体系 v2 无锁热重载 / Cluster Task Engine & Lock-Free Plugin v2
+- **零新增依赖的异步持久化多机协同任务引擎（`/api/v1/cluster/nodes/health` & `/api/v1/cluster/tasks/*`）**：
+  - **节点健康与负载画像（`GET /api/v1/cluster/nodes/health`）**：并发短超时探测集群节点在线态、延迟 RTT、平台/版本、实时协同并发数 `inflight` 以及人工接管暂停态 `guard_paused`，支持 `least_loaded` / `fastest` / `round_robin` / `explicit` 4 种智能路由策略，**默认自动避开人工正在操作的电脑**；
+  - **三大异步协同执行模式**：
+    1. `fanout_shards`（动态分片并行 Map-Reduce）：共享待办队列动态抢占（快机多干、慢机少干），节点失败自动排除故障节点重派，全量汇聚结果并支持 `/retry` 仅断点续跑失败分片；
+    2. `single_routed`（智能选机 + 主备自动故障转移）：自动挑选最优健康节点，主节点失败/5xx 无缝切备机；
+    3. `pipeline`（异步持久化跨机接力工作流）：支持 `node_id="auto"` 动态选机、`failover_nodes`、`parallel_group` 并发汇合、`wait_until` 条件等待与跨机变量插值；
+  - **全生命周期治理**：统一落盘于 `deskctl.sqlite3`（硬上限 256 条有界淘汰、重启未完成任务自动收口为 `interrupted`）、支持 `idempotency_key` 幂等防重、`?wait_ms=...` 零轮询短等终态、`/cancel` 优雅取消、RAII 并发计数守卫防泄漏与终态 `on_complete` 跨节点联动回调。
+- **插件通信协议 v2、无锁热重载与独立进程 Sidecar 托管（坚持极简核心、重能力全插件化）**：
+  - **并发安全 `Arc` + Shadow Copy 无锁热重载**：彻底消除常驻原生动态库并发热切/卸载时的 Use-After-Free 隐患，使用 `.shadow/<id>-<sha12>.<ext>` 隔离加载根治 Windows 文件占用锁死与 Unix `dlopen` 同路径镜像缓存问题；
+  - **C-ABI v2 双向协议（100% 兼容旧版 5 参入口）**：新增统一调用信封 `our-skydive-plugin/v2`（自动注入 `action`/`params`/`config`/`context`），支持 `deskctl_plugin_manifest` 自描述、`deskctl_plugin_init`/`shutdown` 生命周期钩子、`-2` 动态缓冲自动扩容（`256 KiB → 4 MiB` 防截断）与原生调用硬超时保护；
+  - **新增独立进程 Sidecar 插件形态（`kind = "process"`）**：支持 `oneshot`（JSON-over-stdio 按需调用）与 `daemon`（托管常驻子进程 `start`/`stop`/`reload`/`auto_start`、参数模板 `{{config.*}}` 插值、有界 40 行 `stderr` 日志环与停服零孤儿清理），适配 EasyTier 虚拟组网、多出口代理测活等重型独立扩展；
+  - **新增全套运维接口与插件开发统一标准**：新增 `POST /api/v1/plugins/{id}/{reload,start,stop}`、`GET /status`、`GET/PUT /config`（敏感字段自动脱敏并联动热重载）、内网离线 `data_base64` 直传热装（常规路由请求体解析上限同步提升至 `10 MiB`）及完整修复流式安装魔数校验 Bug；同步发布《[Our-Skydive 插件开发统一标准与工程规范](docs/PLUGIN_STANDARD.md)》与 20 个 Python SDK 新方法。
+
+---
+
 ## [v0.6.27] - 2026-12-29
 
 ### 非调试 MV3 扩展双重防反编译加密保护 / Encrypted & Obfuscated MV3 Extension Bundle
