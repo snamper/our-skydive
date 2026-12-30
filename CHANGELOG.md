@@ -4,6 +4,22 @@
 
 ---
 
+## [v0.6.29] - 2026-12-30
+
+### 内存防卡顿护栏、浏览器在线态路由、运行中途动态挪子任务与一键整机迁移 / Memory Guard, Browser-Aware Routing, Mid-Flight Rebalance & Node Migration
+- **实时内存水位防卡顿护栏（面向多机屏幕墙/差异硬件群控）**：
+  - `/api/v1/status` 与 `GET /api/v1/cluster/nodes/health` 零进程枚举极速透出各节点 `ram_total_mb`、`ram_available_mb`、`ram_used_percent`（及非调试浏览器扩展在线态 `browser_bridge_connected` / `browser_bridge_clients` 与排空态 `draining`）；
+  - 提交协同任务（`POST /api/v1/cluster/tasks`）新增 `min_free_memory_mb` 与 `max_memory_used_percent` 防卡顿护栏，派发前自动跳过可用内存紧张的小内存机器；
+  - 新增 `require_browser_bridge: true` 路由筛选，多机网页操作/发布/屏幕墙调度自动仅派给非调试浏览器扩展在线的节点。
+- **长批次运行中途实时动态挪走剩余子任务（Mid-Flight Rebalance）**：
+  - `fanout_shards` 新增 `mid_flight_check_ms`（默认 `1500ms`）伴随健康巡检：长任务跑的中途一旦检测到某台节点进入人工接管暂停（`guard_paused`）、手动排空（`draining`）、内存跌破护栏、离线或浏览器扩展断线，立即摘出工作池并将共享队列中尚未执行的剩余子任务实时无缝转移给其他健康空闲机，全程记录于 `rebalance_events` 审计轨迹。
+- **节点排空与一键整机平滑迁移（Node Drain & Migrate）**：
+  - 新增 `GET /api/v1/cluster/nodes/draining` 与 `POST /api/v1/cluster/nodes/{node_id}/drain`（统一落盘 SQLite，开启排空后立即阻断新任务派入并让运行中剩余子任务流向健康备机）；
+  - 新增 `POST /api/v1/cluster/nodes/{from_node}/migrate`：一键将源机置为 `draining`，按名称幂等去重将定时排程（`schedules`）迁移至目标备机并自动暂停源机原排程防双机重复触发，可选同步 `http` 轻量插件配置；
+  - Python SDK 同步新增 `cluster_draining_nodes()`、`cluster_drain_node()`、`cluster_migrate_node()`。
+
+---
+
 ## [v0.6.28] - 2026-12-30
 
 ### 底层多机协同任务引擎与插件体系 v2 无锁热重载 / Cluster Task Engine & Lock-Free Plugin v2
